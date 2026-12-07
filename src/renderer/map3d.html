@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <!-- deck.gl fetches tiles (connect-src) and decodes them as blobs. -->
+    <meta http-equiv="Content-Security-Policy"
+          content="default-src 'none'; script-src 'self' file:; style-src 'self' file: 'unsafe-inline'; img-src 'self' file: data: blob: https://tile.openstreetmap.org; connect-src https://tile.openstreetmap.org blob:">
+    <title>NZSHM 3D view</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+    <div id="map" class="map3d">
+        <div class="legend" id="legend"></div>
+        <div class="attribution" id="attribution">&copy; OpenStreetMap contributors</div>
+    </div>
+    <aside id="panel">
+        <h2>Layers</h2>
+        <div id="layers"></div>
+        <label class="slider">Vertical exaggeration <span id="exaggerationValue"></span>
+            <input id="exaggeration" type="range" min="1" max="20" step="0.5" value="1">
+        </label>
+        <label class="slider" id="tileOpacityControl">Tile opacity <span id="tileOpacityValue"></span>
+            <input id="tileOpacity" type="range" min="0" max="1" step="0.05" value="0.3">
+        </label>
+        <p class="hint">Drag to pan, right-drag or ctrl-drag to rotate (also to below the ground), scroll to zoom.</p>
+        <h2>Selection</h2>
+        <p class="hint">Click a feature to select it. Shift-click adds to the selection.</p>
+        <div id="selection"></div>
+    </aside>
+</div>
+<div id="status">Ready</div>
+<script src="../../node_modules/@deck.gl/core/dist.min.js"></script>
+<script src="../../node_modules/@deck.gl/layers/dist.min.js"></script>
+<script src="../../assets/nz-coastline.js"></script>
+<script src="notices.js"></script>
+<script src="notes-ui.js"></script>
+<script src="colormaps.js"></script>
+<script src="panels.js"></script>
+<script src="map3d.js"></script>
+</body>
+</html>

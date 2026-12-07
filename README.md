@@ -1,0 +1,158 @@
+# nzshm-map-mcp
+
+Local map and chart windows for Claude. It is an Electron app (Leaflet maps, Vega-Lite charts) that is also an MCP server.
+
+Claude sends it GeoJSON to draw. You click features or draw areas on the map, and Claude can then read what you selected ("what's in the area I highlighted?").
+
+Everything runs on your machine. The base map is an offline NZ coastline built from OpenSHA's boundary data. OpenStreetMap tiles are an optional layer and are fetched only when you tick it.
+
+```
+Claude Code ──stdio (MCP)──▶ Electron main process ──IPC──▶ map windows (Leaflet), one per map id
+                                                   └──IPC──▶ chart windows (Vega-Lite), one per chart
+```
+
+## Setup
+
+```bash
+npm install          # also downloads the Electron binary
+npm test             # unit tests
+npm run smoke        # starts the real app, calls every tool, saves a screenshot
+```
+
+Register the server with Claude Code (user scope, so it's available in every project):
+
+```bash
+claude mcp add --scope user nzshm-map -- "C:/Users/volkertj/code/nzshm-map-mcp/node_modules/electron/dist/electron.exe" "C:/Users/volkertj/code/nzshm-map-mcp"
+```
+
+Restart Claude Code, then ask for a map, for example "draw me a map of the fault section participation rates in <solution.zip>".
+
+The map window opens on the first map call. Every map tool takes an optional `map` id; `map_show_layer` with a new id opens another map window with its own layers. Without an id, map tools use the active map: the one last drawn on with `map_show_layer`, or the map window you last brought forward (`main` at first), as chart tools do with the active chart. Their results say which map they used. Closing a map window only hides it; the next call to that map brings it back.
+
+Each chart opens in its own window. Closing a chart window removes the chart. The server stops when Claude Code exits.
+
+### 3D views
+
+`map_show_layer` with a new map id and a 3D `view` opens a 3D window (deck.gl) with a free orbit camera that can look from any angle, including from below z = 0. Left-drag pans, right-drag or ctrl-drag rotates about the point under the pointer, and scroll zooms.
+
+- `"view": "3d-map"` is for geographic data: GeoJSON in longitude/latitude with z in metres up, projected with Web Mercator to true metres around the data. OpenStreetMap tiles (loaded only around the data) and the NZ coastline lie on the ground; the tiles veil what is on the far side of the ground.
+- `"view": "3d-plain"` is a plain 3D scene for shapes that are not on a map: coordinates are x, y, z in any one unit, used as they are, with no tiles or coastline. `map_set_view` then takes `center` as `[y, x]`, `bounds` as `[[ymin, xmin], [ymax, xmax]]`, and `zoom` as log2 of pixels per unit.
+
+`map_show_model` shows LAS/LAZ point clouds (lidar) in a 3D window, decoded in the main process with loaders.gl's laz-rs loader (which reads LAS 1.4, as NZ lidar from LINZ and OpenTopography is) and drawn with `PointCloudLayer`. Give `crs: "nztm"` for points in NZTM2000 metres to place them on the map; otherwise the cloud is centred on `position` ([x, y, z] in plain mode, default [0, 0, 0]; [lon, lat, metres] in map mode, default the middle of New Zealand), with an optional `scale` and `rotation` ([pitch, yaw, roll] in degrees). `skip` keeps every Nth point (use about 10 for a 480 × 720 m lidar tile of ~9 million points), `pointSize` is in pixels, and noise points (classes 7 and 18) are dropped. `color` gives a cloud one colour; otherwise `colorBy` picks: `rgb` (the file's own colours), `class` (lidar classes: ground by elevation on the turbo colour map, low, medium and high vegetation in light, mid and dark green, buildings and bridges red, water blue, everything else grey) or `height` (elevation on turbo). The default is `rgb` if the file has colours, else `class` if it is classified, else `height`. Elevation colours use one range shared by all clouds in the window, so adjacent tiles match. Hovering over a point shows its class. `classes` keeps only points of some classes (e.g. `[2]` for bare ground), and `bands: {step: 1, count: 10}` colours elevations in 1 m bands, each the next colour of a rainbow that repeats every 10 bands, like contours. The vertical exaggeration slider stretches them too. `map_remove_layer` removes clouds as well. Mesh files (glTF, OBJ, PLY, STL) are not supported.
+
+In both, `style.zScale` multiplies z (e.g. `-1000` when z is depth in km) and `style.extrudeBy` extrudes polygons by a property. The window has a vertical exaggeration slider (and a tile opacity slider in map mode). Zooming to a layer fits its whole 3D box. `map_set_view` takes `pitch` (0 straight down, 90 level, 180 straight up from below) and `bearing`. Every map tool works on a 3D window, but you cannot draw shapes there. `node scripts/smoke3d.mjs` checks both modes with the real app and saves screenshots.
+
+## Tools
+
+| Tool | What it does |
+|---|---|
+| `get_state` | All map and chart windows (id, title, which is active, which are hidden or minimised, map layers, and the links to and from each), the window last used, and the notes folder |
+| `map_show_layer` | Add or replace a GeoJSON layer (inline `geojson` or a file `path`). Can colour by a property: numeric with a colour map and a linear or log scale, or text as categories |
+| `map_show_model` | Add or replace a LAS/LAZ point cloud in a 3D map window (see above) |
+| `map_remove_layer` | Remove one layer (or point cloud), a list of them, or all (`all: true`) |
+| `map_set_view` | Move to a centre and zoom, to bounds, or to fit a layer |
+| `map_get_state` | View, layers, selected features (with properties; `fields` and `limit` narrow them) and stats per layer over all of them, drawn shapes and last click, for one map |
+| `map_select` | Set the selection, as if you had clicked: features of a layer by index, property tests (`where`) and/or area (`within`: the drawn shapes, the visible map, or a given geometry); replace, add to or remove from the selection, or clear it. Returns the selection with stats |
+| `chart_show` | Draw or replace a [Vega-Lite](https://vega.github.io/vega-lite/) chart in its own window, with data from a CSV/TSV/JSON file `path` or inline in the spec |
+| `chart_remove` | Remove a chart, closing its window (`get_state` lists the charts) |
+| `chart_get_state` | The active chart (last shown, or the chart window you last brought forward) or the given one: row count, fields, stats over all rows, and the source rows you selected with their stats (count, sum, min, max, mean); `rows: true` also returns all source rows |
+| `chart_select` | Set a chart's selection by source row index and/or property tests (`where`); replace, add to or remove from it, or clear it. Other marks fade; your next gesture replaces it |
+| `screenshot` | PNG of a map (`map`, without the selection panel) or a chart (`chart`, with the status bar and its selection sums), so Claude can see it; by default the window last drawn on or brought forward |
+| `link_create` | Link two windows: when you change the selection or drawn shapes in the source (map or chart), a script is run and the target (map layer or chart) is redrawn from its output |
+| `link_list`, `link_remove` | List the links (runs, last run, last error), remove one |
+| `notes_add` | Add a snapshot of a window to the notebook (see [Notes](#notes)), with an optional note (when you ask Claude to) |
+
+Reusing an id replaces the layer, point cloud, chart or link with that id. On a map, layers and point clouds share one set of ids, so a new layer replaces a point cloud with its id, and the other way round.
+
+In a map window:
+- Click a feature to select it; shift-click adds to the selection.
+- The toolbar on the left draws markers, rectangles and polygons, and can edit or delete them.
+- The panel on the right lists the selected features' properties.
+
+In a chart window:
+- What you select depends on the gesture; a new selection replaces the old one, and clicking empty space or double-clicking clears it:
+  - **Range**: drag along the x axis, numbers or categories (a box on scatter plots). Dragging inside a range draws a new one.
+  - **Line**: click a line or area to select the whole series (a colour or detail group, or the whole chart if it has one series); shift-click adds.
+  - **Points**: click single points, bars or slices; shift-click adds.
+- Line and area charts always show their data points, and hovering any point, bar or slice shows its values.
+- Charts whose spec defines its own selection keep it instead; concatenated and faceted charts have none. A chart offers only the selections it can support (e.g. no range on a pie chart, no line on a bar chart).
+- The status bar sums the chart's value field (y, pie slice size, or bar size) over the selected rows, split by colour category when there is one.
+- Selections and the CSV/JSON download links use the chart's source rows, before any aggregation or filtering in the spec. A selected bar that sums many rows selects all of them.
+
+## Notes
+
+Map and chart windows have a **Snapshot** button (in the map's side panel, above a chart).
+
+- **Snapshot** saves a screenshot of the window (what the `screenshot` tool shows), described by how its data was made, e.g. "MFD of the joint solution C:/…/solution.zip" or "PGA 2% in 50 years, and fault section participation rates cut off at 80%". You can then add a note to it.
+- The description comes from the `description` Claude gives each layer, point cloud and chart when it draws them (`map_show_layer`, `map_show_model`, `chart_show`), one line per layer when a map has several. Without one, the data file is named. A window redrawn by a link also says which window and script drive it.
+- The first snapshot opens the document in your browser, once you have added your note or skipped it. Refresh the page to see later snapshots.
+- Everything goes in one folder, the notebook:
+  - `notes.html`: the running document, rewritten on every change. Print it from the browser for a PDF.
+  - `notes.json`: the entries (time, window, note, description), each with the facts at the time: layers and their sources, links, view, selection count and stats. For reuse elsewhere.
+  - `001-map-main.png`, `002-chart-mfd.png`, …: the screenshots; charts also get an SVG (`002-chart-mfd.svg`), linked under the image in `notes.html`.
+- The notebook folder is `<date>_<time>_<pid>` (when the server started, and its process id) under `NZSHM_NOTES_DIR` if set, else under `Documents/nzshm-map-notes`, so each server (each Claude Code session) has its own notes.
+
+## Linked windows
+
+A link makes one window follow another. Ask for example "create an MFD plot for the ruptures that intersect with the selection in the current map", or "draw a map of ruptures that match the selected magnitude ranges in the current plot". Claude writes a script and links the windows with `link_create`; from then on the target redraws by itself when you change the selection.
+
+- Each time you click, shift-click, draw, edit or delete a shape in a map, or change a chart selection, the server waits until you stop (300 ms) and runs the script once, with the source window's state as JSON on stdin. Changes made while it runs are handled by one more run with the latest state.
+- The script prints one JSON object: the arguments for redrawing the target, as for `map_show_layer` (e.g. `{"path": "ruptures.geojson"}`) or `chart_show` (`{"spec": …}` and/or `{"path": "mfd.csv"}`). What it leaves out is kept from the target as it is; `{}` leaves the target alone.
+- `link_create` runs the script once straight away, and only makes the link if that works. Later failures (non-zero exit, bad JSON, over 60 s) leave the target as it was; `link_list` shows the last error, with the end of the script's stderr.
+- When Claude changes a window that links use (`map_show_layer`, `map_remove_layer`, `chart_show`), the result lists them under `links`: `readBy` (links reading that window, whose scripts may need rewriting) and `drawnBy` (links that redraw what was changed, and will replace the change on their next run). `chart_remove` removes the links of that chart and lists them under `removedLinks`.
+- Your selection changes start a run, and so do selections Claude sets with `map_select` or `chart_select` (their results list the links under `linksRun`). Other changes by Claude, and the link's own redraws, don't, so a link can't trigger itself. Closing a chart removes its links.
+- Each run is a new process, so a script that loads a big solution should cache what it needs in a file.
+- The script runs without a permission prompt each time; you approve it once, when Claude calls `link_create`.
+
+## Solution analysis skill
+
+`.claude/skills/nzshm-solutions` teaches Claude to analyse OpenSHA / NZSHM22 rupture set and solution zips. Examples are participation rates, MFDs, slip-rate fit, and which faults rupture together, and Claude draws the results with this map. The skill describes the zip format and has Claude write small Python scripts to compute what you ask for. It also points Claude to these repos when they're checked out next to this one:
+
+- [solvis](https://github.com/GNS-Science/solvis): Python analysis library
+- [opensha](https://github.com/opensha/opensha): reference implementation and report plots
+- [nzshm-opensha](https://github.com/GNS-Science/nzshm-opensha): NZ inversion, joint ruptures and reports, plus `UBIQUITOUS_LANGUAGE.md` for terminology
+
+Claude Code loads the skill automatically when it runs in this repo. To use it everywhere, copy the folder to `~/.claude/skills/`.
+
+Example requests:
+- "draw a map of all faults within 50 km of Christchurch with their rates"
+- "give me stats for the selected fault"
+
+## Layout
+
+| Path | Contents |
+|---|---|
+| `src/main.js` | Electron entry point; starts the MCP server on stdio |
+| `src/mcp.js` | Tool definitions |
+| `src/layers.js` | Layer store, GeoJSON validation, styles, spatial queries (pure Node) |
+| `src/charts.js` | Chart tool definitions |
+| `src/notes.js` | The notebook (notes.json, notes.html, screenshots), snapshot descriptions and the notes tools (pure Node) |
+| `src/links.js` | Links between windows: runs a script on each change and redraws the target |
+| `src/window.js` | Window lifecycle and the request/reply channel to a page (used by map and chart windows) |
+| `src/preload.cjs` | The narrow IPC bridge exposed to the pages |
+| `src/renderer/` | The map page (Leaflet, Geoman drawing tools, colour maps), the 3D map page (`map3d.html`, `map3d.js`, deck.gl) and the chart page (`charts.html`, `charts.js`) |
+| `assets/nz-coastline.js` | Generated by `npm run build:coastline` from `../opensha` boundary data |
+| `.claude/skills/nzshm-solutions/` | Claude skill for analysing solution files (see below) |
+
+## Windows quirks handled
+
+These are why some of the code looks the way it does:
+
+- **stdin:** Electron's `process.stdin` does not read piped input on Windows, so `main.js` reads file descriptor 0 through a `net.Socket`.
+- **Startup:** `app.whenReady()` must not be awaited at the top level of an ES-module entry point, because it deadlocks.
+- **Painting:** Windows stops painting a window that other windows cover. Native occlusion detection and background throttling are turned off so screenshots are current.
+- **Map moves:** the map is moved without animation when Claude moves it. In an unfocused window Leaflet's zoom animation may never finish, and Leaflet ignores further moves while one is running.
+- **stdout:** stdout carries the MCP protocol, so all console output, including the page's, goes to stderr.
+
+
+## Demo prompts
+draw participation rates for "C:\Users\volkertj\workshopData\runs\nzshm22_joint1\solution.zip" south of -32 lat
+do a hazard overlay for joint hazard, PGA 10% 50years
+create a layer for the sections that carry 70% of the participation rate
+(select a hazard cell)
+for the selection, show the sections that would have had the strongest impact on the hazard
+
+for "C:\Users\volkertj\workshopData\runs\nzshm22_joint1\solution.zip", create an mfd chart, then create a map that shows all fault sections (coloured by participation rate) that are selected on the chart. if nothing is selected, show all sections
+
+draw a graph of all M3+ earthquakes in a 50km radius around christchurch from 2010 to 2015. colour data points by magnitude type if they are not all the same. use geonet's box query as the radius query is broken.
+create a new chart that shows weekly bins of event count with count axis in log. for each individually selected event in the current chart, fit an omori curve. also add an omori sum curve

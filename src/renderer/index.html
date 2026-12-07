@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Security-Policy"
+          content="default-src 'none'; script-src 'self' file:; style-src 'self' file: 'unsafe-inline'; img-src 'self' file: data: https://tile.openstreetmap.org">
+    <title>NZSHM map</title>
+    <link rel="stylesheet" href="../../node_modules/leaflet/dist/leaflet.css">
+    <link rel="stylesheet" href="../../node_modules/@geoman-io/leaflet-geoman-free/dist/leaflet-geoman.css">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+    <div id="map"></div>
+    <aside id="panel">
+        <h2>Selection</h2>
+        <p class="hint">Click a feature to select it. Shift-click adds to the selection. Draw areas with the tools on the left.</p>
+        <div id="selection"></div>
+    </aside>
+</div>
+<div id="status">Ready</div>
+<script src="../../node_modules/leaflet/dist/leaflet.js"></script>
+<script src="../../node_modules/@geoman-io/leaflet-geoman-free/dist/leaflet-geoman.min.js"></script>
+<script src="../../assets/nz-coastline.js"></script>
+<script src="notices.js"></script>
+<script src="notes-ui.js"></script>
+<script src="colormaps.js"></script>
+<script src="panels.js"></script>
+<script src="map.js"></script>
+</body>
+</html>

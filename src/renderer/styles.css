@@ -1,0 +1,351 @@
+:root {
+    --bg: #ffffff;
+    --fg: #1f2328;
+    --muted: #59636e;
+    --border: #d1d9e0;
+    --error-bg: #ffebe9;
+    --error-border: #cf222e;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg: #16181d;
+        --fg: #e6e8eb;
+        --muted: #9aa3ad;
+        --border: #30363d;
+        --error-bg: #3c1618;
+        --error-border: #f85149;
+    }
+}
+
+html, body {
+    margin: 0;
+    height: 100%;
+    font: 13px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--fg);
+}
+
+#app {
+    display: flex;
+    height: calc(100% - 24px);
+}
+
+#map {
+    flex: 1;
+    background: #eef3f7;
+}
+
+#panel {
+    width: 300px;
+    overflow: auto;
+    border-left: 1px solid var(--border);
+    padding: 8px 12px;
+    box-sizing: border-box;
+}
+
+#panel h2 {
+    font-size: 14px;
+    margin: 4px 0 6px;
+}
+
+.hint {
+    color: var(--muted);
+    margin: 0 0 8px;
+}
+
+.feature {
+    border-top: 1px solid var(--border);
+    padding: 6px 0;
+}
+
+.feature h3 {
+    font-size: 12px;
+    margin: 0 0 4px;
+}
+
+.feature table {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: 12px;
+}
+
+.feature td {
+    padding: 1px 4px 1px 0;
+    vertical-align: top;
+    word-break: break-word;
+}
+
+.feature td:first-child {
+    color: var(--muted);
+    white-space: nowrap;
+}
+
+#status {
+    height: 24px;
+    line-height: 24px;
+    padding: 0 10px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.legend {
+    background: rgba(255, 255, 255, 0.92);
+    color: #1f2328;
+    padding: 6px 8px;
+    border-radius: 4px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+    max-width: 240px;
+}
+
+.legend .entry + .entry {
+    margin-top: 8px;
+}
+
+.legend .title {
+    font-weight: 600;
+    margin-bottom: 3px;
+}
+
+.legend .bar {
+    height: 10px;
+    border-radius: 2px;
+}
+
+.legend .ticks {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+}
+
+.legend .swatch {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    margin-right: 4px;
+    border-radius: 2px;
+    vertical-align: middle;
+}
+
+.leaflet-tooltip table td {
+    padding: 0 4px 0 0;
+}
+
+/* ---- 3D map page ---- */
+[hidden] {
+    display: none !important;
+}
+
+#map.map3d {
+    position: relative;
+    overflow: hidden;
+}
+
+#map.map3d .legend {
+    position: absolute;
+    right: 10px;
+    bottom: 24px;
+    z-index: 1;
+}
+
+#map.map3d .attribution {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    z-index: 1;
+    padding: 1px 6px;
+    font-size: 11px;
+    color: #333;
+    background: rgba(255, 255, 255, 0.8);
+}
+
+.layer-toggle {
+    display: block;
+    margin: 2px 0;
+}
+
+.slider {
+    display: block;
+    margin: 8px 0;
+}
+
+.slider input {
+    display: block;
+    width: 100%;
+}
+
+.tooltip3d table td {
+    padding: 0 4px 0 0;
+}
+
+/* ---- chart page ---- */
+body.charts {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+#charts {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+#charts .bar {
+    padding: 4px 10px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+#charts .bar .notes-bar {
+    margin: 0 0 0 auto;
+}
+
+#charts .bar a {
+    color: inherit;
+}
+
+#charts .vis {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    padding: 0 8px 8px;
+    box-sizing: border-box;
+}
+
+/* Vega sizes a chart to its container's clientWidth/clientHeight, which include padding: a
+   margin keeps the chart inside. width: auto undoes vega-embed's width: 100%, which would
+   add the margin to the width. */
+#charts .vis.fill {
+    overflow: hidden;
+    padding: 0;
+    margin: 0 8px 8px;
+    width: auto;
+}
+
+/* ---- notices (e.g. a link that failed), over both pages ---- */
+#notices {
+    position: fixed;
+    top: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 2000; /* above Leaflet's controls */
+    width: min(640px, calc(100vw - 32px));
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+#notices:empty {
+    display: none;
+}
+
+.notice {
+    position: relative;
+    background: var(--error-bg);
+    border: 1px solid var(--error-border);
+    border-radius: 4px;
+    padding: 6px 28px 6px 10px;
+    box-shadow: 0 2px 8px rgb(0 0 0 / 20%);
+}
+
+.notice pre {
+    margin: 0;
+    max-height: 30vh;
+    overflow: auto;
+    white-space: pre-wrap;
+    font: 12px/1.4 ui-monospace, Consolas, monospace;
+}
+
+.notice button {
+    position: absolute;
+    top: 2px;
+    right: 4px;
+    border: none;
+    background: none;
+    color: inherit;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+
+/* ---- notes buttons and note dialog (map and chart pages) ---- */
+.notes-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    margin: 0 0 8px;
+}
+
+.notes-bar button, .notes-dialog button {
+    font: inherit;
+    padding: 2px 10px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--bg);
+    color: var(--fg);
+    cursor: pointer;
+}
+
+.notes-bar button:hover:not(:disabled), .notes-dialog button:hover {
+    border-color: var(--muted);
+}
+
+.notes-bar button:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+
+.notes-dialog {
+    width: min(480px, calc(100vw - 48px));
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--bg);
+    color: var(--fg);
+    box-shadow: 0 4px 16px rgb(0 0 0 / 30%);
+}
+
+.notes-dialog h3 {
+    font-size: 14px;
+    margin: 0 0 6px;
+}
+
+.notes-dialog .notes-desc {
+    color: var(--muted);
+    font-size: 12px;
+    white-space: pre-wrap;
+    max-height: 30vh;
+    overflow: auto;
+    margin: 0 0 8px;
+}
+
+.notes-dialog textarea {
+    width: 100%;
+    box-sizing: border-box;
+    font: inherit;
+    background: var(--bg);
+    color: var(--fg);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 6px;
+    resize: vertical;
+}
+
+.notes-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 6px;
+    margin-top: 8px;
+}
+
+.notes-dialog button.primary {
+    background: #3388ff;
+    border-color: #3388ff;
+    color: #fff;
+}

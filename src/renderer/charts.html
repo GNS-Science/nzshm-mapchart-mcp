@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <!-- Vega compiles its expressions with new Function, hence 'unsafe-eval'. -->
+    <meta http-equiv="Content-Security-Policy"
+          content="default-src 'none'; script-src 'self' file: 'unsafe-eval'; style-src 'self' file: 'unsafe-inline'; img-src 'self' file: data: blob:">
+    <title>NZSHM chart</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="charts">
+<main id="charts"><div class="bar">Data: <a href="#" data-type="csv">CSV</a> <a href="#" data-type="json">JSON</a></div></main>
+<div id="status">Ready</div>
+<script src="notices.js"></script>
+<script src="notes-ui.js"></script>
+<script src="../../node_modules/vega/build/vega.min.js"></script>
+<script src="../../node_modules/vega-lite/build/vega-lite.min.js"></script>
+<script src="../../node_modules/vega-embed/build/vega-embed.min.js"></script>
+<script src="charts.js"></script>
+</body>
+</html>
