@@ -1,0 +1,21 @@
+name: Release
+
+# Placeholder so the workflow is registered on main and can be run by hand from other branches
+# ("Run workflow" in the Actions tab). The real build and release replace this; see docs/release-plan.md.
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      dry-run:
+        description: Build only, don't create a release
+        type: boolean
+        default: true
+
+jobs:
+  placeholder:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: echo "Release workflow not implemented yet (ref ${{ github.ref_name }}, dry-run ${{ inputs.dry-run }})."
