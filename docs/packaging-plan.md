@@ -15,7 +15,6 @@ Users on Linux, Windows and macOS can install the server into Claude Code withou
   2. Downloads the latest release asset for that platform.
   3. Unpacks it to a per-user folder: `~/.local/share/nzshm-mapchart` on Linux and macOS, or `%LOCALAPPDATA%\nzshm-mapchart` on Windows.
   4. Registers the server with `claude mcp add --scope user nzshm-mapchart -- <binary>`.
-  5. Installs the `nzshm-solutions` skill into `~/.claude/skills/`.
 - **Updating means re-running the script.** It replaces the old install.
 - **Releases live on GitHub Releases.** CI builds the app for each platform, and the script downloads from `releases/latest/download/<asset>`. Downloading without a token needs a public repo, or a public repo just for releases.
 - **macOS: ad-hoc signing is enough.** Downloading with `curl` doesn't add the quarantine attribute, so Gatekeeper doesn't check the app. Apple Silicon still needs an ad-hoc signature, which electron-builder adds by default. Notarize only if browser downloads have to work.
@@ -56,4 +55,4 @@ This shrinks the app's own files to about 5 MB, so a build comes to about 115–
 ## To check
 
 - Stdio works in the packaged builds, especially Windows, where the build is a GUI-subsystem app. `src/main.js` already reads fd 0 directly.
-- The skill has Claude write Python scripts, so document that users need Python, or that it's optional.
+- Link scripts are written by Claude in whatever language is installed (usually Python), so document Python as optional.

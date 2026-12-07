@@ -11,7 +11,7 @@
     "build:coastline": "node scripts/build-coastline.mjs",
     "smoke": "node scripts/smoke.mjs"
   },
-  "license": "Apache-2.0",
+  "license": "MIT",
   "dependencies": {
     "@deck.gl/core": "^9.4.1",
     "@deck.gl/layers": "^9.4.1",
