@@ -14,7 +14,7 @@ const electron = createRequire(import.meta.url)('electron');
 const shotPath = process.argv[2] ?? path.join(os.tmpdir(), 'nzshm-mapchart-smoke3d.png');
 
 const client = new Client({ name: 'smoke3d', version: '1' });
-await client.connect(new StdioClientTransport({ command: electron, args: [root], stderr: 'inherit' }));
+await client.connect(new StdioClientTransport({ command: electron, args: [root], env: process.env, stderr: 'inherit' }));
 let failed = 0;
 async function call(name, args = {}, expectError = false) {
     const r = await client.callTool({ name, arguments: args });

@@ -13,7 +13,7 @@ const electron = createRequire(import.meta.url)('electron'); // path to the Elec
 const shotPath = process.argv[2] ?? path.join(os.tmpdir(), 'nzshm-mapchart-smoke.png');
 
 const client = new Client({ name: 'smoke', version: '1' });
-await client.connect(new StdioClientTransport({ command: electron, args: [root], stderr: 'inherit' }));
+await client.connect(new StdioClientTransport({ command: electron, args: [root], env: process.env, stderr: 'inherit' }));
 let failed = 0;
 async function call(name, args = {}, expectError = false) {
     const r = await client.callTool({ name, arguments: args });
@@ -64,9 +64,10 @@ await call('map_remove_layer', { all: true });
 // A second map window, with its own layers.
 await call('map_show_layer', { map: 'second', id: 'pts', geojson: { type: 'Point', coordinates: [174.78, -41.29] } });
 const second = JSON.parse((await call('map_get_state', { map: 'second' })).content[0].text);
-if (second.layers.length !== 1 || String(second.maps) !== 'main,second') {
+const mapIds = JSON.parse((await call('get_state')).content[0].text).maps.map((m) => m.id);
+if (second.layers.length !== 1 || String(mapIds) !== 'main,second') {
     failed++;
-    console.log(`FAIL second map: got layers ${JSON.stringify(second.layers)}, maps ${second.maps}`);
+    console.log(`FAIL second map: got layers ${JSON.stringify(second.layers)}, maps ${mapIds}`);
 }
 
 // Charts: a file-backed bar chart with the page's default selection, and an inline pie

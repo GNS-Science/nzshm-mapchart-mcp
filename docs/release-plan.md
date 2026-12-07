@@ -10,7 +10,7 @@ Status: steps 0–2 done, 3–6 open. Tracks [issue #1](https://github.com/GNS-S
 
 ## 1. License
 
-- `LICENSE` (MIT, GNS Science), and `license` in `package.json`.
+- `LICENSE` (MIT, Earth Sciences New Zealand), and `license` in `package.json`.
 - Binary bundle: the same license. CI adds `THIRD_PARTY_NOTICES.md`, generated from the production dependencies (e.g. with `license-checker`), next to Electron's own `LICENSES.chromium.html`. The notices credit the coastline data (OpenSHA boundaries, Apache-2.0).
 
 ## 2. README split
@@ -44,12 +44,21 @@ See [packaging-plan.md](packaging-plan.md), "Slimming the build".
 
 ## 5. GitHub workflows
 
+The reusable workflows in [nshm-github-actions](https://github.com/GNS-Science/nshm-github-actions) are for Python/uv projects (tox, `uv build`, PyPI), so they can't build an Electron app on an OS matrix. We follow the same conventions and reuse these pieces from it:
+
+- [`GNS-Science/changelog-reader-action`](https://github.com/GNS-Science/changelog-reader-action) checks that `CHANGELOG.md` has a `## [x.y.z]` section for the tag, and provides it as the release body. This means adding a `CHANGELOG.md`, in Keep a Changelog format.
+- [`GNS-Science/action-gh-release`](https://github.com/GNS-Science/action-gh-release) creates the release and uploads the assets.
+- The `hooks/pre-push-changelog` hook (optional, local) blocks pushing a tag that has no changelog entry. Mention it in `docs/development.md`.
+- Conventions: `actions/checkout@v7`, `shell: bash`, `timeout-minutes`, and the Slack failure message for scheduled runs if we add one.
+
+If other NSHM repos need Node, `test.yml` could later become a `node-run-tests.yml` reusable workflow in nshm-github-actions.
+
 - **`test.yml`** (on push and PR): runs `npm ci && npm test` on ubuntu, windows and macos. Ubuntu also runs `npm run smoke` and `scripts/smoke3d.mjs` under `xvfb-run`.
 - **`release.yml`** (on a `v*` tag):
-  1. Checks that the tag matches the `package.json` version.
-  2. Builds on a matrix of linux-x64, linux-arm64, win-x64, mac-arm64 and mac-x64: `npm ci`, `npm run dist`, then packaging.
+  1. Checks that the tag matches the `package.json` version, and runs the changelog reader.
+  2. Builds on a matrix of linux-x64, linux-arm64, win-x64, mac-arm64 and mac-x64: `npm ci`, `npm run dist`, then packaging. Each build uploads its asset as a workflow artifact.
   3. Smoke-tests the packaged binary over stdio, at least on Linux and Windows.
-  4. Runs `gh release create` with the assets, the install scripts and generated notes.
+  4. A final job downloads all the artifacts and runs `action-gh-release` with the assets, the install scripts and the changelog entry as the body.
 
 ## 6. Risks to check in packaged builds
 
