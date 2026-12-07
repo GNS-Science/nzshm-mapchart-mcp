@@ -18,17 +18,17 @@ Use notes_add only when the user asks.`;
 /** The "description" argument of map_show_layer, map_show_model and chart_show. */
 export const describeArg = z.string().optional().describe('How the data was made, in a line: inputs with paths, method, filters, cut-offs. Describes snapshots in the notes');
 
-const FORMAT = 'nzshm-map-notes/1';
+const FORMAT = 'nzshm-mapchart-notes/1';
 const FILE_JSON = 'notes.json';
 const FILE_HTML = 'notes.html';
 
 /**
  * Where notes go when no folder is given: a folder named by the date and time the server
  * started and its process id, so each server has its own notes, under NZSHM_NOTES_DIR or
- * Documents/nzshm-map-notes.
+ * Documents/nzshm-mapchart-notes.
  */
 export function defaultNotesDir(env = process.env, now = new Date(), pid = process.pid) {
-    const parent = env.NZSHM_NOTES_DIR || path.join(os.homedir(), 'Documents', 'nzshm-map-notes');
+    const parent = env.NZSHM_NOTES_DIR || path.join(os.homedir(), 'Documents', 'nzshm-mapchart-notes');
     return path.join(parent, `${localDate(now)}_${localTime(now).replaceAll(':', '')}_${pid}`);
 }
 
@@ -201,7 +201,7 @@ export function renderHtml(title, entries) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="generator" content="nzshm-map-mcp">
+<meta name="generator" content="nzshm-mapchart-mcp">
 <title>${esc(title)}</title>
 <style>
 :root { --bg: #fff; --fg: #1f2328; --muted: #59636e; --border: #d1d9e0; --note: #f6f8fa; }

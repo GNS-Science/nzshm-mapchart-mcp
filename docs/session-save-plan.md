@@ -35,7 +35,7 @@ Sketch of the manifest:
 
 ```jsonc
 {
-  "format": "nzshm-map-session/1",
+  "format": "nzshm-mapchart-session/1",
   "inputs": [   // files outside the folder: recorded, not copied
     { "id": "solution", "path": "C:/runs/NZSHM22_.../solution.zip", "sha256": "…", "size": 123 }
   ],
@@ -109,4 +109,4 @@ This could live in the server instructions, or in a small `map-session` skill if
 
 - **Autosave:** should the server save `session.json` (not the data) on every change, so a crash or forgotten save loses nothing?
 - **Point clouds:** copy them by default, or only reference them?
-- **Default folder:** under the project, or under `~/nzshm-map/sessions/`?
+- **Default folder:** under the project, or under `~/nzshm-mapchart/sessions/`?

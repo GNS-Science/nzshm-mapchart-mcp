@@ -94,7 +94,7 @@ export function createMcpServer({ mapView, chartView, openPath, notesOptions = {
     // fixed for the server's life, so the instructions can name it.
     const notebook = new Notebook(notesOptions);
     const server = new McpServer(
-        { name: 'nzshm-map', version: '0.1.0' },
+        { name: 'nzshm-mapchart', version: '0.1.0' },
         { instructions: `${INSTRUCTIONS}\n\n${CHART_INSTRUCTIONS}\n\n${LINK_INSTRUCTIONS}\n\n${notesInstructions(notebook.dir)}` },
     );
     const links = new Links({

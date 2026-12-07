@@ -11,7 +11,7 @@ import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const electron = createRequire(import.meta.url)('electron');
-const shotPath = process.argv[2] ?? path.join(os.tmpdir(), 'nzshm-map-smoke3d.png');
+const shotPath = process.argv[2] ?? path.join(os.tmpdir(), 'nzshm-mapchart-smoke3d.png');
 
 const client = new Client({ name: 'smoke3d', version: '1' });
 await client.connect(new StdioClientTransport({ command: electron, args: [root], stderr: 'inherit' }));
@@ -82,7 +82,7 @@ const fixtures = path.join(root, 'test', 'fixtures');
 await call('map_show_model', { map: 'plain', id: 'local', name: 'Local cloud', path: path.join(fixtures, 'square.las'), position: [2, 0, 0], scale: 0.1, color: '#e15759', pointSize: 8, fit: false });
 await call('map_show_model', { map: 'main', id: 'x', path: path.join(fixtures, 'square.las') }, true);
 // Mesh files are not supported.
-const objPath = path.join(os.tmpdir(), 'nzshm-map-smoke.obj');
+const objPath = path.join(os.tmpdir(), 'nzshm-mapchart-smoke.obj');
 fs.writeFileSync(objPath, 'v 0 0 0\nv 1 0 0\nv 0 1 0\nf 1 2 3\n');
 await call('map_show_model', { map: 'plain', id: 'obj', path: objPath }, true);
 await call('map_set_view', { map: 'plain', center: [0.8, 0.5], zoom: 6.3, pitch: 55, bearing: 20 });

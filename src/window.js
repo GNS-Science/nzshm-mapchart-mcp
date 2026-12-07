@@ -195,7 +195,7 @@ export class AppWindow {
 // the user turns the OpenStreetMap layer on.
 export function setTileUserAgent() {
     session.defaultSession.webRequest.onBeforeSendHeaders({ urls: ['https://tile.openstreetmap.org/*'] }, (details, callback) => {
-        details.requestHeaders['User-Agent'] = 'nzshm-map-mcp/0.1 (local research prototype)';
+        details.requestHeaders['User-Agent'] = 'nzshm-mapchart-mcp/0.1 (local research prototype)';
         callback({ requestHeaders: details.requestHeaders });
     });
 }

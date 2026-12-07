@@ -13,8 +13,8 @@ Users on Linux, Windows and macOS can install the server into Claude Code withou
 - **The script does the whole install:**
   1. Detects the OS and architecture (x64, arm64).
   2. Downloads the latest release asset for that platform.
-  3. Unpacks it to a per-user folder: `~/.local/share/nzshm-map` on Linux and macOS, or `%LOCALAPPDATA%\nzshm-map` on Windows.
-  4. Registers the server with `claude mcp add --scope user nzshm-map -- <binary>`.
+  3. Unpacks it to a per-user folder: `~/.local/share/nzshm-mapchart` on Linux and macOS, or `%LOCALAPPDATA%\nzshm-mapchart` on Windows.
+  4. Registers the server with `claude mcp add --scope user nzshm-mapchart -- <binary>`.
   5. Installs the `nzshm-solutions` skill into `~/.claude/skills/`.
 - **Updating means re-running the script.** It replaces the old install.
 - **Releases live on GitHub Releases.** CI builds the app for each platform, and the script downloads from `releases/latest/download/<asset>`. Downloading without a token needs a public repo, or a public repo just for releases.

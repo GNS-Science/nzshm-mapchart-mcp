@@ -1,5 +1,5 @@
 {
-  "name": "nzshm-map-mcp",
+  "name": "nzshm-mapchart-mcp",
   "version": "0.1.0",
   "description": "Local Electron + Leaflet map window exposed to Claude as an MCP server",
   "type": "module",

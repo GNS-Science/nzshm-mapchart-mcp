@@ -10,7 +10,7 @@ import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const electron = createRequire(import.meta.url)('electron'); // path to the Electron binary
-const shotPath = process.argv[2] ?? path.join(os.tmpdir(), 'nzshm-map-smoke.png');
+const shotPath = process.argv[2] ?? path.join(os.tmpdir(), 'nzshm-mapchart-smoke.png');
 
 const client = new Client({ name: 'smoke', version: '1' });
 await client.connect(new StdioClientTransport({ command: electron, args: [root], stderr: 'inherit' }));

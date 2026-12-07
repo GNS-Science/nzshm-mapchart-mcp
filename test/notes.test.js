@@ -99,7 +99,7 @@ test('descriptions say how the data was made: descriptions, else source files, a
 test('the default folder is named by the start time and process id, under NZSHM_NOTES_DIR or Documents', () => {
     const now = new Date(2026, 10, 3, 9, 5, 7);
     assert.equal(defaultNotesDir({ NZSHM_NOTES_DIR: 'D:/notes' }, now, 42), path.join('D:/notes', '2026-11-03_090507_42'));
-    assert.equal(defaultNotesDir({}, now, 42), path.join(os.homedir(), 'Documents', 'nzshm-map-notes', '2026-11-03_090507_42'));
+    assert.equal(defaultNotesDir({}, now, 42), path.join(os.homedir(), 'Documents', 'nzshm-mapchart-notes', '2026-11-03_090507_42'));
 });
 
 // ---- through the server ----

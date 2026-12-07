@@ -1,4 +1,4 @@
-# nzshm-map-mcp
+# nzshm-mapchart-mcp
 
 Local map and chart windows for Claude. It is an Electron app (Leaflet maps, Vega-Lite charts) that is also an MCP server.
 
@@ -22,7 +22,7 @@ npm run smoke        # starts the real app, calls every tool, saves a screenshot
 Register the server with Claude Code (user scope, so it's available in every project):
 
 ```bash
-claude mcp add --scope user nzshm-map -- "C:/Users/volkertj/code/nzshm-map-mcp/node_modules/electron/dist/electron.exe" "C:/Users/volkertj/code/nzshm-map-mcp"
+claude mcp add --scope user nzshm-mapchart -- "C:/Users/volkertj/code/nzshm-mapchart-mcp/node_modules/electron/dist/electron.exe" "C:/Users/volkertj/code/nzshm-mapchart-mcp"
 ```
 
 Restart Claude Code, then ask for a map, for example "draw me a map of the fault section participation rates in <solution.zip>".
@@ -90,7 +90,7 @@ Map and chart windows have a **Snapshot** button (in the map's side panel, above
   - `notes.html`: the running document, rewritten on every change. Print it from the browser for a PDF.
   - `notes.json`: the entries (time, window, note, description), each with the facts at the time: layers and their sources, links, view, selection count and stats. For reuse elsewhere.
   - `001-map-main.png`, `002-chart-mfd.png`, …: the screenshots; charts also get an SVG (`002-chart-mfd.svg`), linked under the image in `notes.html`.
-- The notebook folder is `<date>_<time>_<pid>` (when the server started, and its process id) under `NZSHM_NOTES_DIR` if set, else under `Documents/nzshm-map-notes`, so each server (each Claude Code session) has its own notes.
+- The notebook folder is `<date>_<time>_<pid>` (when the server started, and its process id) under `NZSHM_NOTES_DIR` if set, else under `Documents/nzshm-mapchart-notes`, so each server (each Claude Code session) has its own notes.
 
 ## Linked windows
 

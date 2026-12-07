@@ -40,5 +40,5 @@ app.whenReady().then(async () => {
     stdin.on('error', () => app.quit());
 
     await server.connect(new StdioServerTransport(stdin, process.stdout));
-    console.error('nzshm-map MCP server ready');
+    console.error('nzshm-mapchart MCP server ready');
 });
