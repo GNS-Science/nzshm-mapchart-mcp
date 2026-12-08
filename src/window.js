@@ -1,11 +1,12 @@
 // An app window (a map or one chart): created on first use, and called through a
 // request/reply channel over Electron IPC. Map windows only hide when the user closes them;
 // chart windows close for real and report it.
-import { BrowserWindow, screen, session } from 'electron';
+import { app, BrowserWindow, screen, session } from 'electron';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 
-const here = path.dirname(fileURLToPath(import.meta.url));
+// The pages and the preload script stay files in src/, also when the main process is bundled
+// into dist/main.js; the app path is the repo root (or app.asar in a build).
+const here = path.join(app.getAppPath(), 'src');
 const TIMEOUT_MS = 10_000;
 const LOAD_TIMEOUT_MS = 30_000;
 let quitting = false;

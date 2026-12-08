@@ -5,7 +5,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 
 /** ASPRS classes dropped from clouds: 7 low noise, 18 high noise. */
 export const NOISE_CLASSES = new Set([7, 18]);
@@ -14,14 +14,22 @@ let lazRs;
 async function loader() {
     if (!lazRs) {
         lazRs = (async () => {
-            // The wasm init is not in the package's exports, so it is imported by file.
-            const dist = path.dirname(createRequire(import.meta.url).resolve('@loaders.gl/las'));
-            const init = (await import(pathToFileURL(path.join(dist, 'libs/laz-rs-wasm/laz_rs_wasm.js')).href)).default;
-            await init({ module_or_path: fs.readFileSync(path.join(dist, 'libs/laz-rs-wasm/laz_rs_wasm_bg.wasm')) });
-            return (await import(pathToFileURL(path.join(dist, 'laz-rs-loader.js')).href)).LAZRsLoader;
+            const { LAZRsLoader, initLazRs } = await import('./laz-rs.js');
+            await initLazRs({ module_or_path: fs.readFileSync(wasmPath()) });
+            return LAZRsLoader;
         })();
     }
     return lazRs;
+}
+
+// The laz-rs wasm: next to this file in a build (scripts/build.mjs copies it there), else in
+// the package, where its JS cannot find it by itself in Node.
+function wasmPath() {
+    const name = 'laz_rs_wasm_bg.wasm';
+    const bundled = path.join(path.dirname(fileURLToPath(import.meta.url)), name);
+    if (fs.existsSync(bundled)) return bundled;
+    const dist = path.dirname(createRequire(import.meta.url).resolve('@loaders.gl/las'));
+    return path.join(dist, 'libs/laz-rs-wasm', name);
 }
 
 /**

@@ -1,6 +1,6 @@
 # Packaging and installing for users
 
-Status: proposal, not implemented.
+Status: the slimmed build is implemented (`npm run dist`); install scripts and release workflow are not. Progress is tracked in [release-plan.md](release-plan.md).
 
 ## Goal
 

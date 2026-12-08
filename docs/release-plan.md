@@ -1,8 +1,8 @@
 # Public release plan
 
-Status: steps 0–2 done, 3–6 open. Tracks [issue #1](https://github.com/GNS-Science/nzshm-mapchart-mcp/issues/1).
+Status: steps 0–3 and `test.yml` done (✅). Next: `release.yml`. Items marked ⬜ are open. Tracks [issue #1](https://github.com/GNS-Science/nzshm-mapchart-mcp/issues/1).
 
-## 0. Decisions
+## 0. Decisions ✅
 
 - The repo is public, so installers can download from `releases/latest/download/<asset>` without a token.
 - The `nzshm-solutions` skill was removed. The installers don't install a skill.
@@ -10,28 +10,27 @@ Status: steps 0–2 done, 3–6 open. Tracks [issue #1](https://github.com/GNS-S
 
 ## 1. License
 
-- `LICENSE` (MIT, Earth Sciences New Zealand), and `license` in `package.json`.
-- Binary bundle: the same license. CI adds `THIRD_PARTY_NOTICES.md`, generated from the production dependencies (e.g. with `license-checker`), next to Electron's own `LICENSES.chromium.html`. The notices credit the coastline data (OpenSHA boundaries, Apache-2.0).
+- ✅ `LICENSE` (MIT, Earth Sciences New Zealand), and `license` in `package.json` and `package-lock.json`.
+- ✅ Binary bundle: `LICENSE` and `THIRD_PARTY_NOTICES.md` sit next to Electron's own `LICENSES.chromium.html`. `scripts/build.mjs` writes the notices from the packages esbuild bundled (its metafile) and the vendored ones, plus the coastline data (OpenSHA boundaries, Apache-2.0). The vendored files are prebuilt bundles; their own license comments cover what they include (e.g. d3 in vega).
 
-## 2. README split
+## 2. README split ✅
 
 - The old README, which is mostly implementation detail, is now `docs/development.md`, with personal paths and the skill section removed.
 - The new `README.md` covers what the app is, its features, install, update and uninstall, requirements, example prompts and the license.
 
-## 3. Slim the build
+## 3. Slim the build ✅
 
 See [packaging-plan.md](packaging-plan.md), "Slimming the build".
 
-1. `scripts/vendor.mjs` copies the 9 renderer files into `vendor/` (gitignored). The 3 HTML pages load them from there instead of `../../node_modules/...`. The renderer packages move to `devDependencies`.
-2. esbuild bundles `src/main.js` into `dist/main.js`. The laz-rs wasm and its JS are copied next to the bundle, and `src/pointcloud.js` resolves them from there.
-3. electron-builder config:
-   - `electronLanguages: ['en-US']`
-   - targets: `dir`, then tar.gz on Linux and macOS (`.app`) and zip on Windows
-   - ad-hoc signing on macOS
-   - `files` limited to `dist/`, `vendor/`, `src/renderer`, `assets`
-4. `npm run dist` builds it. Expect about 120 MB compressed per platform. `npm start` must keep working from source.
+1. `scripts/vendor.mjs` copies the 9 renderer files, and Leaflet's 5 images, into `vendor/` (gitignored). It runs on `postinstall` and `prestart`. The 3 HTML pages load them from there.
+2. `scripts/build.mjs` bundles `src/main.js` with esbuild into `dist/main.js` (1.6 MB, ESM, `electron` external, a `require` shim for CommonJS dependencies). `src/laz-rs.js` imports the laz-rs loader by file path so it gets bundled; the wasm is copied to `dist/`, where `src/pointcloud.js` looks first. `src/window.js` finds `src/renderer` and `src/preload.cjs` from `app.getAppPath()`.
+3. electron-builder config (`build` in `package.json`): `electronLanguages: ['en-US']`; targets `dir` plus tar.gz on Linux and macOS, zip on Windows; `artifactName: nzshm-mapchart-${os}-${arch}.${ext}` (`os` is `linux`, `mac` or `win`); ad-hoc signing on macOS (`identity: '-'`); `files` limited to `dist/`, `vendor/`, `src/renderer`, `src/preload.cjs` and `assets`; `extraMetadata.main` points at `dist/main.js`; `publish: null`. All npm packages are now dev dependencies, so no `node_modules` ships.
+4. `npm run dist` builds it. Linux x64: 279 MB unpacked, app.asar 4.5 MB, tar.gz 118 MB. The archive has one top-level folder, `nzshm-mapchart-linux-x64/`, which the install script must strip. `npm start` still runs from source.
+5. The smoke scripts take `NZSHM_MAPCHART_BIN` to test a packaged binary (`--no-sandbox` added on Linux). Both pass on the Linux x64 build, 3D and LAS point clouds included.
 
-## 4. Install scripts
+Found: the packaged Linux binary aborts without `--no-sandbox` (the SUID `chrome-sandbox` error, step 6), also on this dev machine.
+
+## 4. Install scripts ⬜
 
 `install.sh` (Linux, macOS) and `install.ps1` (Windows). Each one:
 
@@ -53,14 +52,16 @@ The reusable workflows in [nshm-github-actions](https://github.com/GNS-Science/n
 
 If other NSHM repos need Node, `test.yml` could later become a `node-run-tests.yml` reusable workflow in nshm-github-actions.
 
-- **`test.yml`** (on push and PR): runs `npm ci && npm test` on ubuntu, windows and macos. Ubuntu also runs `npm run smoke` and `scripts/smoke3d.mjs` under `xvfb-run`.
-- **`release.yml`** (on a `v*` tag):
+- ✅ **`test.yml`** (on push to main, PR, manual): runs `npm ci && npm test` on ubuntu, windows and macos (Node 24). Ubuntu then runs `scripts/smoke.mjs` and `scripts/smoke3d.mjs` under `xvfb-run`, after turning off the AppArmor userns restriction, and uploads the screenshots. It passes in CI, 3D included. The smoke scripts now pass `env: process.env` to Electron, because the MCP SDK otherwise drops `DISPLAY`.
+- ⬜ `CHANGELOG.md` with a `## [0.1.0]` section.
+- ⬜ Mention the pre-push changelog hook in `docs/development.md`.
+- ⬜ **`release.yml`** (on a `v*` tag, or run by hand with a `dry-run` input). A placeholder that only echoes is on main, so that "Run workflow" works from branches. Replace it with:
   1. Checks that the tag matches the `package.json` version, and runs the changelog reader.
   2. Builds on a matrix of linux-x64, linux-arm64, win-x64, mac-arm64 and mac-x64: `npm ci`, `npm run dist`, then packaging. Each build uploads its asset as a workflow artifact.
   3. Smoke-tests the packaged binary over stdio, at least on Linux and Windows.
   4. A final job downloads all the artifacts and runs `action-gh-release` with the assets, the install scripts and the changelog entry as the body.
 
-## 6. Risks to check in packaged builds
+## 6. Risks to check in packaged builds ⬜
 
 - **Windows:** the GUI-subsystem exe has to work over stdio. `src/main.js` reads fd 0; test it with a real `claude mcp add`.
 - **Linux:** on Ubuntu 24 and later, an unpacked Electron hits the AppArmor/SUID `chrome-sandbox` error. Either register with `--no-sandbox`, or document the AppArmor fix.
@@ -68,9 +69,9 @@ If other NSHM repos need Node, `test.yml` could later become a `node-run-tests.y
 
 ## Order
 
-1. Steps 0–2.
-2. `test.yml`.
-3. Step 3.
+1. ✅ Steps 0–2.
+2. ✅ `test.yml`, and the `release.yml` placeholder.
+3. ✅ Step 3.
 4. `release.yml`.
 5. Step 4.
 6. Test release `v0.1.0-rc1`.
