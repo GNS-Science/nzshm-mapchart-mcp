@@ -161,10 +161,10 @@ jobs:
       - uses: actions/download-artifact@v7
         with:
           pattern: asset-*
-          path: assets
+          path: release-assets
           merge-multiple: true
 
-      - run: ls -l assets
+      - run: ls -l release-assets
 
       - name: Create the GitHub release
         uses: GNS-Science/action-gh-release@master
@@ -174,7 +174,7 @@ jobs:
           body: ${{ needs.version.outputs.changes }}
           # The install scripts are attached too, so their releases/latest/download URLs stay stable.
           files: |
-            assets/*
+            release-assets/*
             install.sh
             install.ps1
           draft: false

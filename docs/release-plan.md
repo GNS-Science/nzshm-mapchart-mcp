@@ -1,6 +1,6 @@
 # Public release plan
 
-Status: steps 0–5 done (✅); First dry run: linux-x64, linux-arm64 and win-x64 built and passed both smoke tests (so Windows stdio works); macOS failed to sign, fixed since. Second dry run: all five build, and all four smoke-tested ones pass (mac-arm64 included, so the ad-hoc signature runs). Next: test release `v0.1.0-rc1`, and the Windows and macOS installs in step 6. Items marked ⬜ are open. Tracks [issue #1](https://github.com/GNS-Science/nzshm-mapchart-mcp/issues/1).
+Status: steps 0–5 done (✅); First dry run: linux-x64, linux-arm64 and win-x64 built and passed both smoke tests (so Windows stdio works); macOS failed to sign, fixed since. Second dry run: all five build, and all four smoke-tested ones pass (mac-arm64 included, so the ad-hoc signature runs). `v0.1.0-rc1` released (prerelease, all five builds): the Linux x64 install from it works (download, registration, smoke test, uninstall). A stray `nz-coastline.js` was attached, because the release job downloaded the builds into the repo's `assets/`; fixed (`release-assets/`) and removed from the release. Next: the Windows and macOS installs in step 6. Items marked ⬜ are open. Tracks [issue #1](https://github.com/GNS-Science/nzshm-mapchart-mcp/issues/1).
 
 ## 0. Decisions ✅
 
