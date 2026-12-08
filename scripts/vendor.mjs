@@ -1,6 +1,6 @@
 // Copies the prebuilt renderer libraries that the pages in src/renderer load into vendor/
 // (gitignored), so a build ships those files instead of whole package trees.
-// Runs before "npm start", "npm run smoke" and "npm run dist". Usage: node scripts/vendor.mjs
+// Runs on "yarn install" and "yarn start", and from scripts/build.mjs ("yarn dist"). Usage: node scripts/vendor.mjs
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

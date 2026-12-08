@@ -5,10 +5,13 @@
   "type": "module",
   "main": "src/main.js",
   "private": true,
+  "packageManager": "yarn@4.18.0",
+  "engines": {
+    "node": ">=24.0.0"
+  },
   "scripts": {
     "postinstall": "node scripts/vendor.mjs",
-    "prestart": "node scripts/vendor.mjs",
-    "start": "electron .",
+    "start": "node scripts/vendor.mjs && electron .",
     "test": "node --test \"test/*.test.js\"",
     "build:coastline": "node scripts/build-coastline.mjs",
     "smoke": "node scripts/smoke.mjs",
@@ -20,7 +23,11 @@
     "@deck.gl/core": "^9.4.1",
     "@deck.gl/layers": "^9.4.1",
     "@geoman-io/leaflet-geoman-free": "^2.20.2",
+    "@loaders.gl/core": "^4.5.4",
     "@loaders.gl/las": "^4.5.4",
+    "@luma.gl/core": "^9.4.2",
+    "@luma.gl/engine": "^9.4.2",
+    "@luma.gl/shadertools": "^9.4.2",
     "@modelcontextprotocol/sdk": "^1.32.1",
     "@turf/bbox": "^7.4.0",
     "@turf/boolean-intersects": "^7.4.0",

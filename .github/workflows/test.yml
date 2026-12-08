@@ -27,11 +27,13 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-          cache: npm
 
-      - run: npm ci
+      - name: Install dependencies
+        run: |
+          corepack enable
+          yarn install --immutable
 
-      - run: npm test
+      - run: yarn test
 
   smoke:
     # Starts the real Electron app as an MCP server and calls every tool.
@@ -47,9 +49,11 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-          cache: npm
 
-      - run: npm ci
+      - name: Install dependencies
+        run: |
+          corepack enable
+          yarn install --immutable
 
       - name: Allow Electron's sandbox
         # Ubuntu 24.04 blocks unprivileged user namespaces, which Chromium's sandbox needs.

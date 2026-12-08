@@ -1,6 +1,6 @@
 # Packaging and installing for users
 
-Status: implemented: the slimmed build (`npm run dist`), the release workflow and the install scripts (`install.sh`, `install.ps1`). Progress is tracked in [release-plan.md](release-plan.md).
+Status: implemented: the slimmed build (`yarn dist`), the release workflow and the install scripts (`install.sh`, `install.ps1`). Progress is tracked in [release-plan.md](release-plan.md).
 
 ## Goal
 
