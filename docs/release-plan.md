@@ -79,7 +79,7 @@ Moved from npm to Yarn 4 (corepack, `packageManager: yarn@4.18.0`), like nzshm-l
 
 ## 5b. Install test ✅
 
-`install-test.yml`, run by hand with a release tag (or empty for the latest): on all five platforms, mac-x64 on an Intel runner (`macos-15-intel`), it installs with the README's commands, the install script downloaded from the release (`curl … | sh`, and `irm … | iex` in Windows PowerShell 5.1). It then checks the registration with `claude mcp get` (Claude Code from npm; under `xvfb-run` on Linux), runs both smoke tests against the installed binary, installs again as an update, and uninstalls. A workflow that only runs by hand can only be started once it's on `main`.
+`install-test.yml`, run by hand with a release tag (or empty for the latest): on all five platforms, mac-x64 on an Intel runner (`macos-15-intel`), it installs with the README's commands, the install script downloaded from the release (`curl … | sh`, and `irm … | iex` in Windows PowerShell 5.1). It then checks with `claude mcp get` (Claude Code from npm) that the registered command and arguments are the installed binary: Claude Code skips its connection check in an untrusted folder, which a CI checkout is. Then it runs both smoke tests against the installed binary, installs again as an update, and uninstalls. A workflow that only runs by hand can only be started once it's on `main`.
 
 ## 6. Risks to check in packaged builds ⬜
 

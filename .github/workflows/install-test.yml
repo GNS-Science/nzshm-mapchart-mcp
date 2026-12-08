@@ -88,10 +88,17 @@ jobs:
       - name: Check the install
         run: &check |
           test -x "$NZSHM_MAPCHART_BIN" || { echo "::error::No binary at $NZSHM_MAPCHART_BIN"; ls -la "$INSTALL_DIR" || true; exit 1; }
-          out=$($RUN claude mcp get nzshm-mapchart 2>&1) || true
+          out=$(claude mcp get nzshm-mapchart 2>&1) || { echo "$out"; echo "::error::Not registered."; exit 1; }
           echo "$out"
           grep -q 'Scope: User' <<< "$out" || { echo "::error::Not registered at user scope."; exit 1; }
-          grep -q 'Connected' <<< "$out" || { echo "::error::Claude Code can't connect to the server."; exit 1; }
+          # Claude Code skips its connection check in an untrusted folder (as here), so check that the
+          # registered command is the installed binary; the smoke tests then start that command.
+          field() { sed -n "s/^ *$1: *//p" <<< "$out" | tr -d '\r' | sed 's/ *$//'; }
+          want_cmd="$NZSHM_MAPCHART_BIN"
+          if [[ "$RUNNER_OS" == Windows ]]; then want_cmd=$(cygpath -w "$want_cmd"); fi
+          if [[ "$RUNNER_OS" == Linux ]]; then want_args="--no-sandbox"; else want_args=""; fi
+          [[ "$(field Command)" == "$want_cmd" ]] || { echo "::error::Registered command is '$(field Command)', not '$want_cmd'."; exit 1; }
+          [[ "$(field Args)" == "$want_args" ]] || { echo "::error::Registered args are '$(field Args)', not '$want_args'."; exit 1; }
 
       - name: Smoke test (2D maps and charts)
         run: $RUN node scripts/smoke.mjs "$RUNNER_TEMP/install-smoke-${{ matrix.name }}.png"
