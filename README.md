@@ -48,12 +48,10 @@ curl -fsSL https://github.com/GNS-Science/nzshm-mapchart-mcp/releases/latest/dow
 ```
 
 ```powershell
-& ([scriptblock]::Create((irm https://github.com/GNS-Science/nzshm-mapchart-mcp/releases/latest/download/install.ps1))) -Uninstall
+claude mcp remove --scope user nzshm-mapchart; Remove-Item -Recurse "$env:LOCALAPPDATA\nzshm-mapchart"
 ```
 
-or remove the folder and run `claude mcp remove --scope user nzshm-mapchart`.
-
-To install a particular release, such as a prerelease, pass its tag: `sh -s -- --version v0.1.0-rc1`, or `-Version v0.1.0-rc1` on Windows.
+To install a particular release, such as a prerelease, pass its tag: `sh -s -- --version v0.1.0-rc1`. On Windows, set it first: `$env:NZSHM_MAPCHART_VERSION = 'v0.1.0-rc1'; irm … | iex`.
 
 Python is optional. Claude usually writes Python scripts for data processing and linked windows, so having it installed helps.
 

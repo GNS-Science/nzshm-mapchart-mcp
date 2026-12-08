@@ -2,9 +2,10 @@
 #
 #   irm https://github.com/GNS-Science/nzshm-mapchart-mcp/releases/latest/download/install.ps1 | iex
 #
-# With options:
-#   & ([scriptblock]::Create((irm https://github.com/GNS-Science/nzshm-mapchart-mcp/releases/latest/download/install.ps1))) -Uninstall
+# A given release (e.g. a prerelease):
+#   $env:NZSHM_MAPCHART_VERSION = 'v0.1.0-rc1'; irm https://github.com/GNS-Science/nzshm-mapchart-mcp/releases/download/v0.1.0-rc1/install.ps1 | iex
 #
+# Options, when run as a file (.\install.ps1 -Uninstall):
 #   -Version <tag>   install this release (e.g. v0.1.0-rc1) instead of the latest
 #   -Archive <file>  install from a local zip instead of downloading
 #   -Uninstall       remove the app and its registration

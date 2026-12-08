@@ -1,6 +1,6 @@
 # Public release plan
 
-Status: steps 0–5 done (✅); First dry run: linux-x64, linux-arm64 and win-x64 built and passed both smoke tests (so Windows stdio works); macOS failed to sign, fixed since. Second dry run: all five build, and all four smoke-tested ones pass (mac-arm64 included, so the ad-hoc signature runs). `v0.1.0-rc1` released (prerelease, all five builds): the Linux x64 install from it works (download, registration, smoke test, uninstall). A stray `nz-coastline.js` was attached, because the release job downloaded the builds into the repo's `assets/`; fixed (`release-assets/`) and removed from the release. Next: the Windows and macOS installs in step 6. Items marked ⬜ are open. Tracks [issue #1](https://github.com/GNS-Science/nzshm-mapchart-mcp/issues/1).
+Status: steps 0–5 done (✅); First dry run: linux-x64, linux-arm64 and win-x64 built and passed both smoke tests (so Windows stdio works); macOS failed to sign, fixed since. Second dry run: all five build, and all four smoke-tested ones pass (mac-arm64 included, so the ad-hoc signature runs). `v0.1.0-rc1` released (prerelease, all five builds): the Linux x64 install from it works (download, registration, smoke test, uninstall). A stray `nz-coastline.js` was attached, because the release job downloaded the builds into the repo's `assets/`; fixed (`release-assets/`) and removed from the release. The Windows install from it works too (see step 6). Next: the macOS install. Items marked ⬜ are open. Tracks [issue #1](https://github.com/GNS-Science/nzshm-mapchart-mcp/issues/1).
 
 ## 0. Decisions ✅
 
@@ -79,7 +79,7 @@ Moved from npm to Yarn 4 (corepack, `packageManager: yarn@4.18.0`), like nzshm-l
 
 ## 6. Risks to check in packaged builds ⬜
 
-- **Windows:** the GUI-subsystem exe has to work over stdio. `src/main.js` reads fd 0; test it with a real `claude mcp add`.
+- ✅ **Windows:** the GUI-subsystem exe has to work over stdio. `src/main.js` reads fd 0. Installed `v0.1.0-rc1` with `install.ps1` (version from `$env:NZSHM_MAPCHART_VERSION`), registered and ran in Claude Code. The first 3D view after install was slow to open, and fast after a restart: a first-run cost (likely Defender scanning the new files, or the GPU shader cache).
 - ✅ **Linux:** on Ubuntu 24 and later, an unpacked Electron hits the AppArmor/SUID `chrome-sandbox` error. `install.sh` registers with `--no-sandbox`.
 - **macOS:** `curl` downloads skip quarantine. Check that the ad-hoc signature runs on arm64.
 
