@@ -37,7 +37,23 @@ The script:
 
 Restart Claude Code afterwards.
 
-To update, run the same command again. To uninstall, run it with `--uninstall`, or remove the folder and run `claude mcp remove nzshm-mapchart`.
+On Linux the app is registered with `--no-sandbox`: an unpacked Electron app can't use Chromium's sandbox without root (and Ubuntu 24.04 and later block it). The app only loads its own pages.
+
+To update, run the same command again. Quit Claude Code first on Windows, where the running app can't be replaced.
+
+To uninstall:
+
+```bash
+curl -fsSL https://github.com/GNS-Science/nzshm-mapchart-mcp/releases/latest/download/install.sh | sh -s -- --uninstall
+```
+
+```powershell
+& ([scriptblock]::Create((irm https://github.com/GNS-Science/nzshm-mapchart-mcp/releases/latest/download/install.ps1))) -Uninstall
+```
+
+or remove the folder and run `claude mcp remove --scope user nzshm-mapchart`.
+
+To install a particular release, such as a prerelease, pass its tag: `sh -s -- --version v0.1.0-rc1`, or `-Version v0.1.0-rc1` on Windows.
 
 Python is optional. Claude usually writes Python scripts for data processing and linked windows, so having it installed helps.
 

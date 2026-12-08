@@ -177,4 +177,4 @@ jobs:
             install.ps1
           draft: false
           prerelease: ${{ needs.version.outputs.prerelease }}
-          fail_on_unmatched_files: false
+          fail_on_unmatched_files: true

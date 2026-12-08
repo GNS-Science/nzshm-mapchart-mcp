@@ -16,3 +16,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - LAS/LAZ point clouds in 3D views.
 - Notes: snapshots with notes and data provenance in an HTML notebook.
 - Builds for Linux (x64, arm64), macOS (arm64, x64) and Windows (x64) on GitHub Releases.
+- Install scripts (`install.sh`, `install.ps1`) that download the latest build and register it with Claude Code.
