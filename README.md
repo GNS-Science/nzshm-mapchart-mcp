@@ -1,19 +1,16 @@
 # nzshm-mapchart-mcp
 
-Map and chart windows on your desktop that Claude can draw in and read from, for free exploration of datasets.
-
-Ask Claude to "put all NZ earthquakes of the last 30 years greater than M4 on a map", then "for area selections on that map, show an MFD bar chart with 0.1 bins". You will get a bar chart that automatically updates when you select areas on the map.
-
-Everything runs on your machine. The base map is an offline NZ coastline. OpenStreetMap tiles are optional and are fetched only when you switch them on.
+Lets Claude Code create chart and map windows, that Claude can draw in and read from, for free exploration of datasets.
 
 ## Features
 
 - **Charts**: tell Claude to draw any chart from data that you have or that Claude needs to compute first. Then select data points or ranges and ask Claude about them.
 - **Maps** Ask Claude to draw 2D or 3D maps from your spatial data. Then select features or draw aeras and ask Claude about them.
+- **Point Clouds** rudimentary support for LAS/LAZ point clouds (lidar).
 - **Linked windows:** tell Claude to create charts or maps that automatically compute and draw data based on selection changes in other maps or charts.
-- **Notes:** a Snapshot button saves screenshots with notes and data provenance into an HTML notebook you can print to PDF.
+- **Notes:** a Snapshot button saves static charts and maps with notes and data provenance into an HTML notebook to keep track of your data exploration.
 
-## Install
+## Installation
 
 You need [Claude Code](https://claude.com/claude-code).
 
