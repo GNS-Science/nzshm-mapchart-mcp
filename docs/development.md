@@ -15,10 +15,21 @@ Claude Code ──stdio (MCP)──▶ Electron main process ──IPC──▶ 
 
 ## Setup
 
+Node 24 and Yarn 4 (through corepack, which pins the version in `package.json`), as in the other NSHM repos:
+
 ```bash
-npm install          # also downloads the Electron binary
-npm test             # unit tests
-npm run smoke        # starts the real app, calls every tool, saves a screenshot
+corepack enable
+yarn install         # copies the renderer libraries into vendor/
+yarn test            # unit tests
+yarn smoke           # starts the real app (Electron downloads its binary on first use), calls every tool, saves a screenshot
+```
+
+`.yarnrc.yml` only installs package versions that are at least 7 days old (`npmMinimalAgeGate`), except for NSHM packages.
+
+On Linux (Ubuntu 24.04 and later), Electron from `node_modules` aborts with a `chrome-sandbox` error until its sandbox helper is setuid root. Run this after each Electron download:
+
+```bash
+sudo chown root:root node_modules/electron/dist/chrome-sandbox && sudo chmod 4755 node_modules/electron/dist/chrome-sandbox
 ```
 
 Register the source checkout with Claude Code (user scope, so it's available in every project). Use the full path of the checkout, and `electron.exe` on Windows:
@@ -106,6 +117,44 @@ A link makes one window follow another. Ask for example "create an MFD plot for 
 - Each run is a new process, so a script that loads a big solution should cache what it needs in a file.
 - The script runs without a permission prompt each time; you approve it once, when Claude calls `link_create`.
 
+## Building a release
+
+```bash
+yarn dist            # builds into release/ for the current platform
+```
+
+`scripts/build.mjs` copies the renderer libraries into `vendor/`, bundles the main process with esbuild into `dist/main.js` (with the laz-rs wasm next to it) and writes `dist/THIRD_PARTY_NOTICES.md` from the bundled and vendored packages. electron-builder then packages only `dist/`, `vendor/`, `src/renderer/`, `src/preload.cjs` and `assets/` (see `build` in `package.json`), as `release/<platform>-unpacked/` and an archive: `nzshm-mapchart-<os>-<arch>.tar.gz` on Linux and macOS, `.zip` on Windows. The Linux archives have one top-level folder of the same name; the Windows zip has the files at its top, and the macOS tar.gz has `nzshm-mapchart.app`. On macOS, `LICENSE` and `THIRD_PARTY_NOTICES.md` are in the app's `Contents/Resources` (files directly in `Contents/` break the code signature). All npm packages are dev dependencies, since none ship as `node_modules`.
+
+To smoke-test a build, point the smoke scripts at its binary. On Linux they add `--no-sandbox`, because an unpacked build's `chrome-sandbox` is not setuid root:
+
+```bash
+NZSHM_MAPCHART_BIN=release/linux-unpacked/nzshm-mapchart node scripts/smoke.mjs
+NZSHM_MAPCHART_BIN=release/linux-unpacked/nzshm-mapchart node scripts/smoke3d.mjs
+```
+
+To try the install script on a local build without touching your own registration, give it the archive and a temporary home:
+
+```bash
+HOME=$(mktemp -d) sh install.sh --archive release/nzshm-mapchart-linux-x64.tar.gz
+```
+
+`install.ps1` takes `-Archive <zip>` the same way.
+
+### Releasing
+
+1. Set `version` in `package.json` (e.g. with `yarn version 0.2.0`), and add a `## [0.2.0]` section to `CHANGELOG.md` ([Keep a Changelog](https://keepachangelog.com/en/1.1.0/)).
+2. Commit, then tag and push: `git tag v0.2.0 && git push origin v0.2.0`.
+
+`.github/workflows/release.yml` checks that the tag matches the `package.json` version and that `CHANGELOG.md` has an entry for it, builds and smoke-tests on each platform, and creates the GitHub release with the archives, `install.sh`, `install.ps1` and the changelog entry. A version with a suffix (`0.1.0-rc1`) becomes a prerelease. To try the build without releasing, run the workflow by hand from the Actions tab ("Run workflow", any branch).
+
+To test a published release as users install it, run the "Install test" workflow by hand (`.github/workflows/install-test.yml`), with a tag such as `v0.1.0-rc1` or empty for the latest release. On Linux (x64, arm64), Windows (in Windows PowerShell 5.1) and macOS (arm64, and x64 on an Intel runner), it downloads the install script from the release and runs it as the README says, checks that Claude Code has it registered and connected, runs both smoke tests against the installed binary, installs again as an update, and uninstalls.
+
+Optionally, install the pre-push hook, which refuses to push a version tag that has no changelog entry:
+
+```bash
+ln -s ../../hooks/pre-push-changelog .git/hooks/pre-push
+```
+
 ## Layout
 
 | Path | Contents |
@@ -118,8 +167,13 @@ A link makes one window follow another. Ask for example "create an MFD plot for 
 | `src/links.js` | Links between windows: runs a script on each change and redraws the target |
 | `src/window.js` | Window lifecycle and the request/reply channel to a page (used by map and chart windows) |
 | `src/preload.cjs` | The narrow IPC bridge exposed to the pages |
+| `src/laz-rs.js` | Imports loaders.gl's laz-rs LAS/LAZ loader by file path, so esbuild can bundle it |
 | `src/renderer/` | The map page (Leaflet, Geoman drawing tools, colour maps), the 3D map page (`map3d.html`, `map3d.js`, deck.gl) and the chart page (`charts.html`, `charts.js`) |
-| `assets/nz-coastline.js` | Generated by `npm run build:coastline` from `../opensha` boundary data |
+| `scripts/vendor.mjs` | Copies the renderer libraries the pages load into `vendor/` (runs on `yarn install` and `yarn start`) |
+| `hooks/pre-push-changelog` | Optional git hook: no version tag without a changelog entry (from nshm-github-actions) |
+| `scripts/build.mjs` | Builds `dist/` and `vendor/` for electron-builder (`yarn dist`) |
+| `install.sh`, `install.ps1` | The install scripts users run (attached to each release) |
+| `assets/nz-coastline.js` | Generated by `yarn build:coastline` from `../opensha` boundary data |
 
 ## Windows quirks handled
 

@@ -1,0 +1,143 @@
+name: Install test
+
+# Installs a published release the way the README says (the install script downloaded from the
+# release, piped into sh or iex), checks the Claude Code registration, smoke-tests the installed
+# binary, re-runs the installer as an update, and uninstalls. Run it by hand from the Actions tab.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Release tag (e.g. v0.1.0-rc1); empty for the latest release (prereleases need a tag)
+        type: string
+        default: ''
+
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: linux-x64, runner: ubuntu-latest }
+          - { name: linux-arm64, runner: ubuntu-24.04-arm }
+          - { name: win-x64, runner: windows-latest }
+          - { name: mac-arm64, runner: macos-latest }
+          - { name: mac-x64, runner: macos-15-intel }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    env:
+      VERSION: ${{ inputs.version }}
+      REPO_URL: https://github.com/${{ github.repository }}
+    steps:
+      # The checkout is only for the smoke scripts and their MCP client.
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Install dependencies (for the smoke scripts)
+        run: |
+          corepack enable
+          yarn install --immutable
+
+      - name: Install Claude Code
+        run: |
+          npm install -g @anthropic-ai/claude-code
+          claude --version
+
+      - name: Install Xvfb
+        if: runner.os == 'Linux'
+        run: command -v xvfb-run || (sudo apt-get update && sudo apt-get install -y xvfb)
+
+      - name: Set the paths
+        run: |
+          if [[ -n "$VERSION" ]]; then base="$REPO_URL/releases/download/$VERSION"; else base="$REPO_URL/releases/latest/download"; fi
+          echo "SCRIPT_BASE=$base" >> "$GITHUB_ENV"
+          case "$RUNNER_OS" in
+            Linux) dir="$HOME/.local/share/nzshm-mapchart"; bin="$dir/nzshm-mapchart" ;;
+            macOS) dir="$HOME/.local/share/nzshm-mapchart"; bin="$dir/nzshm-mapchart.app/Contents/MacOS/nzshm-mapchart" ;;
+            Windows) dir="$(cygpath -m "$LOCALAPPDATA")/nzshm-mapchart"; bin="$dir/nzshm-mapchart.exe" ;;
+          esac
+          echo "INSTALL_DIR=$dir" >> "$GITHUB_ENV"
+          echo "NZSHM_MAPCHART_BIN=$bin" >> "$GITHUB_ENV"
+          # Electron needs a display on Linux, also for claude's health check.
+          if [[ "$RUNNER_OS" == Linux ]]; then echo "RUN=xvfb-run -a" >> "$GITHUB_ENV"; else echo "RUN=" >> "$GITHUB_ENV"; fi
+
+      # As in the README.
+      - name: Install (Linux, macOS)
+        if: runner.os != 'Windows'
+        run: |
+          if [[ -n "$VERSION" ]]; then
+            curl -fsSL "$SCRIPT_BASE/install.sh" | sh -s -- --version "$VERSION"
+          else
+            curl -fsSL "$SCRIPT_BASE/install.sh" | sh
+          fi
+
+      # As in the README, in Windows PowerShell 5.1 (what users have by default).
+      - name: Install (Windows)
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          if ($env:VERSION) { $env:NZSHM_MAPCHART_VERSION = $env:VERSION }
+          irm "$env:SCRIPT_BASE/install.ps1" | iex
+
+      - name: Check the install
+        run: &check |
+          test -x "$NZSHM_MAPCHART_BIN" || { echo "::error::No binary at $NZSHM_MAPCHART_BIN"; ls -la "$INSTALL_DIR" || true; exit 1; }
+          out=$($RUN claude mcp get nzshm-mapchart 2>&1) || true
+          echo "$out"
+          grep -q 'Scope: User' <<< "$out" || { echo "::error::Not registered at user scope."; exit 1; }
+          grep -q 'Connected' <<< "$out" || { echo "::error::Claude Code can't connect to the server."; exit 1; }
+
+      - name: Smoke test (2D maps and charts)
+        run: $RUN node scripts/smoke.mjs "$RUNNER_TEMP/install-smoke-${{ matrix.name }}.png"
+
+      - name: Smoke test (3D)
+        run: $RUN node scripts/smoke3d.mjs "$RUNNER_TEMP/install-smoke3d-${{ matrix.name }}.png"
+
+      # Updating means running the installer again over the existing install.
+      - name: Update (Linux, macOS)
+        if: runner.os != 'Windows'
+        run: |
+          if [[ -n "$VERSION" ]]; then
+            curl -fsSL "$SCRIPT_BASE/install.sh" | sh -s -- --version "$VERSION"
+          else
+            curl -fsSL "$SCRIPT_BASE/install.sh" | sh
+          fi
+
+      - name: Update (Windows)
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          if ($env:VERSION) { $env:NZSHM_MAPCHART_VERSION = $env:VERSION }
+          irm "$env:SCRIPT_BASE/install.ps1" | iex
+
+      - name: Check the update
+        run: *check
+
+      - name: Uninstall (Linux, macOS)
+        if: runner.os != 'Windows'
+        run: curl -fsSL "$SCRIPT_BASE/install.sh" | sh -s -- --uninstall
+
+      - name: Uninstall (Windows)
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: claude mcp remove --scope user nzshm-mapchart; Remove-Item -Recurse "$env:LOCALAPPDATA\nzshm-mapchart"
+
+      - name: Check the uninstall
+        run: |
+          if [[ -e "$INSTALL_DIR" ]]; then echo "::error::$INSTALL_DIR is still there."; exit 1; fi
+          if claude mcp get nzshm-mapchart > /dev/null 2>&1; then echo "::error::Still registered."; exit 1; fi
+          echo "Removed."
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: install-smoke-${{ matrix.name }}
+          path: ${{ runner.temp }}/install-smoke*.png
+          if-no-files-found: ignore

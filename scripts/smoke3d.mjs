@@ -1,6 +1,7 @@
 // Smoke test for the 3D map: starts the real Electron app, shows dipping fault surfaces
 // (polygons with depth), selects one and saves a screenshot.
 // Usage: node scripts/smoke3d.mjs [screenshot.png]
+// Set NZSHM_MAPCHART_BIN to the binary of a packaged build to test that build.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -14,7 +15,12 @@ const electron = createRequire(import.meta.url)('electron');
 const shotPath = process.argv[2] ?? path.join(os.tmpdir(), 'nzshm-mapchart-smoke3d.png');
 
 const client = new Client({ name: 'smoke3d', version: '1' });
-await client.connect(new StdioClientTransport({ command: electron, args: [root], env: process.env, stderr: 'inherit' }));
+// NZSHM_MAPCHART_BIN tests a packaged build (e.g. release/linux-unpacked/nzshm-mapchart) instead.
+// On Linux it gets --no-sandbox, as the installer registers it: an unpacked build's chrome-sandbox
+// is not setuid root.
+const bin = process.env.NZSHM_MAPCHART_BIN;
+const command = bin ? path.resolve(bin) : electron;
+await client.connect(new StdioClientTransport({ command, args: bin ? (process.platform === 'linux' ? ['--no-sandbox'] : []) : [root], env: process.env, stderr: 'inherit' }));
 let failed = 0;
 async function call(name, args = {}, expectError = false) {
     const r = await client.callTool({ name, arguments: args });

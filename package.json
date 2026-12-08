@@ -1,30 +1,112 @@
 {
   "name": "nzshm-mapchart-mcp",
-  "version": "0.1.0",
-  "description": "Local Electron + Leaflet map window exposed to Claude as an MCP server",
+  "version": "0.1.0-rc1",
+  "description": "Map and chart windows for Claude: an Electron app that is an MCP server",
   "type": "module",
   "main": "src/main.js",
   "private": true,
+  "packageManager": "yarn@4.18.0",
+  "engines": {
+    "node": ">=24.0.0"
+  },
   "scripts": {
-    "start": "electron .",
+    "postinstall": "node scripts/vendor.mjs",
+    "start": "node scripts/vendor.mjs && electron .",
     "test": "node --test \"test/*.test.js\"",
     "build:coastline": "node scripts/build-coastline.mjs",
-    "smoke": "node scripts/smoke.mjs"
+    "smoke": "node scripts/smoke.mjs",
+    "build": "node scripts/build.mjs",
+    "dist": "node scripts/build.mjs && electron-builder --publish never"
   },
   "license": "MIT",
-  "dependencies": {
+  "devDependencies": {
     "@deck.gl/core": "^9.4.1",
     "@deck.gl/layers": "^9.4.1",
     "@geoman-io/leaflet-geoman-free": "^2.20.2",
+    "@loaders.gl/core": "^4.5.4",
     "@loaders.gl/las": "^4.5.4",
+    "@luma.gl/core": "^9.4.2",
+    "@luma.gl/engine": "^9.4.2",
+    "@luma.gl/shadertools": "^9.4.2",
     "@modelcontextprotocol/sdk": "^1.32.1",
     "@turf/bbox": "^7.4.0",
     "@turf/boolean-intersects": "^7.4.0",
     "electron": "^44.7.2",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
     "leaflet": "^1.9.4",
     "vega": "^6.4.0",
     "vega-embed": "^7.3.0",
     "vega-lite": "^6.5.0",
     "zod": "^4.6.7"
+  },
+  "build": {
+    "appId": "nz.earthsciences.nzshm-mapchart",
+    "productName": "nzshm-mapchart",
+    "executableName": "nzshm-mapchart",
+    "artifactName": "nzshm-mapchart-${os}-${arch}.${ext}",
+    "directories": {
+      "output": "release"
+    },
+    "extraMetadata": {
+      "main": "dist/main.js"
+    },
+    "files": [
+      "package.json",
+      "dist/main.js",
+      "dist/*.wasm",
+      "vendor/**",
+      "src/renderer/**",
+      "src/preload.cjs",
+      "assets/**"
+    ],
+    "electronLanguages": [
+      "en-US"
+    ],
+    "npmRebuild": false,
+    "linux": {
+      "target": [
+        "dir",
+        "tar.gz"
+      ],
+      "category": "Science",
+      "extraFiles": [
+        "LICENSE",
+        {
+          "from": "dist/THIRD_PARTY_NOTICES.md",
+          "to": "THIRD_PARTY_NOTICES.md"
+        }
+      ]
+    },
+    "mac": {
+      "target": [
+        "dir",
+        "tar.gz"
+      ],
+      "identity": "-",
+      "category": "public.app-category.education",
+      "hardenedRuntime": false,
+      "extraResources": [
+        "LICENSE",
+        {
+          "from": "dist/THIRD_PARTY_NOTICES.md",
+          "to": "THIRD_PARTY_NOTICES.md"
+        }
+      ]
+    },
+    "win": {
+      "target": [
+        "dir",
+        "zip"
+      ],
+      "extraFiles": [
+        "LICENSE",
+        {
+          "from": "dist/THIRD_PARTY_NOTICES.md",
+          "to": "THIRD_PARTY_NOTICES.md"
+        }
+      ]
+    },
+    "publish": null
   }
 }
