@@ -53,13 +53,6 @@
       "src/preload.cjs",
       "assets/**"
     ],
-    "extraFiles": [
-      "LICENSE",
-      {
-        "from": "dist/THIRD_PARTY_NOTICES.md",
-        "to": "THIRD_PARTY_NOTICES.md"
-      }
-    ],
     "electronLanguages": [
       "en-US"
     ],
@@ -69,7 +62,14 @@
         "dir",
         "tar.gz"
       ],
-      "category": "Science"
+      "category": "Science",
+      "extraFiles": [
+        "LICENSE",
+        {
+          "from": "dist/THIRD_PARTY_NOTICES.md",
+          "to": "THIRD_PARTY_NOTICES.md"
+        }
+      ]
     },
     "mac": {
       "target": [
@@ -78,12 +78,26 @@
       ],
       "identity": "-",
       "category": "public.app-category.education",
-      "hardenedRuntime": false
+      "hardenedRuntime": false,
+      "extraResources": [
+        "LICENSE",
+        {
+          "from": "dist/THIRD_PARTY_NOTICES.md",
+          "to": "THIRD_PARTY_NOTICES.md"
+        }
+      ]
     },
     "win": {
       "target": [
         "dir",
         "zip"
+      ],
+      "extraFiles": [
+        "LICENSE",
+        {
+          "from": "dist/THIRD_PARTY_NOTICES.md",
+          "to": "THIRD_PARTY_NOTICES.md"
+        }
       ]
     },
     "publish": null
