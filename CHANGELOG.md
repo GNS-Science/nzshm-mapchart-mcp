@@ -1,0 +1,18 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [0.1.0]
+
+### Added
+
+- MCP server for Claude Code with map windows (2D Leaflet with the NZ coastline, and 3D deck.gl views) and Vega-Lite chart windows.
+- Selections and drawn shapes that Claude can read and set.
+- Linked windows: a script redraws a map layer or chart when the selection in another window changes.
+- LAS/LAZ point clouds in 3D views.
+- Notes: snapshots with notes and data provenance in an HTML notebook.
+- Builds for Linux (x64, arm64), macOS (arm64, x64) and Windows (x64) on GitHub Releases.

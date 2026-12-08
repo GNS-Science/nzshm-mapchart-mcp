@@ -77,7 +77,8 @@
         "tar.gz"
       ],
       "identity": "-",
-      "category": "public.app-category.education"
+      "category": "public.app-category.education",
+      "hardenedRuntime": false
     },
     "win": {
       "target": [

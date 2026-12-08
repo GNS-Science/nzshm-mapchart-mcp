@@ -1,6 +1,6 @@
 # Public release plan
 
-Status: steps 0–3 and `test.yml` done (✅). Next: `release.yml`. Items marked ⬜ are open. Tracks [issue #1](https://github.com/GNS-Science/nzshm-mapchart-mcp/issues/1).
+Status: steps 0–3, `test.yml` and `release.yml` done (✅); `release.yml` has not run in CI yet. Next: step 4. Items marked ⬜ are open. Tracks [issue #1](https://github.com/GNS-Science/nzshm-mapchart-mcp/issues/1).
 
 ## 0. Decisions ✅
 
@@ -53,13 +53,14 @@ The reusable workflows in [nshm-github-actions](https://github.com/GNS-Science/n
 If other NSHM repos need Node, `test.yml` could later become a `node-run-tests.yml` reusable workflow in nshm-github-actions.
 
 - ✅ **`test.yml`** (on push to main, PR, manual): runs `npm ci && npm test` on ubuntu, windows and macos (Node 24). Ubuntu then runs `scripts/smoke.mjs` and `scripts/smoke3d.mjs` under `xvfb-run`, after turning off the AppArmor userns restriction, and uploads the screenshots. It passes in CI, 3D included. The smoke scripts now pass `env: process.env` to Electron, because the MCP SDK otherwise drops `DISPLAY`.
-- ⬜ `CHANGELOG.md` with a `## [0.1.0]` section.
-- ⬜ Mention the pre-push changelog hook in `docs/development.md`.
-- ⬜ **`release.yml`** (on a `v*` tag, or run by hand with a `dry-run` input). A placeholder that only echoes is on main, so that "Run workflow" works from branches. Replace it with:
-  1. Checks that the tag matches the `package.json` version, and runs the changelog reader.
-  2. Builds on a matrix of linux-x64, linux-arm64, win-x64, mac-arm64 and mac-x64: `npm ci`, `npm run dist`, then packaging. Each build uploads its asset as a workflow artifact.
-  3. Smoke-tests the packaged binary over stdio, at least on Linux and Windows.
-  4. A final job downloads all the artifacts and runs `action-gh-release` with the assets, the install scripts and the changelog entry as the body.
+- ✅ `CHANGELOG.md` with a `## [0.1.0]` section (no date yet; add it when tagging).
+- ✅ `hooks/pre-push-changelog` copied from nshm-github-actions, and described with the release steps in `docs/development.md`.
+- ✅ **`release.yml`** (on a `v*` tag, or run by hand with a `dry-run` input, default on):
+  1. `version` job: the tag must equal the `package.json` version; a version with a `-` suffix is a prerelease. The changelog reader fails without a matching `CHANGELOG.md` entry (it also runs on manual runs, against the `package.json` version).
+  2. `build` job, matrix: linux-x64 (`ubuntu-latest`), linux-arm64 (`ubuntu-24.04-arm`), win-x64 (`windows-latest`), mac-arm64 and mac-x64 (both `macos-latest`; x64 is cross-built, which works without native modules). `npm ci`, `npm run dist -- <platform> <arch>`, then the archive is uploaded as a workflow artifact.
+  3. Smoke test: the archive is unpacked and `scripts/smoke.mjs` and `scripts/smoke3d.mjs` run against its binary (`NZSHM_MAPCHART_BIN`) on every build except mac-x64. Linux runs under `xvfb-run`, with `--no-sandbox`. This covers the Windows stdio and macOS ad-hoc signature risks of step 6.
+  4. `release` job (tag, not dry-run): downloads the artifacts and runs `action-gh-release` with them, `install.sh` and `install.ps1` (skipped while missing) and the changelog entry as the body.
+- macOS ad-hoc signing needs `hardenedRuntime: false` (electron-builder: otherwise library validation rejects Electron's own frameworks), now set.
 
 ## 6. Risks to check in packaged builds ⬜
 
@@ -72,7 +73,7 @@ If other NSHM repos need Node, `test.yml` could later become a `node-run-tests.y
 1. ✅ Steps 0–2.
 2. ✅ `test.yml`, and the `release.yml` placeholder.
 3. ✅ Step 3.
-4. `release.yml`.
+4. ✅ `release.yml` (first CI run pending).
 5. Step 4.
 6. Test release `v0.1.0-rc1`.
 7. `v0.1.0`.

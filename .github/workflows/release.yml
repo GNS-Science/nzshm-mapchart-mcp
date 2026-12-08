@@ -1,7 +1,9 @@
 name: Release
 
-# Placeholder so the workflow is registered on main and can be run by hand from other branches
-# ("Run workflow" in the Actions tab). The real build and release replace this; see docs/release-plan.md.
+# Builds the app for each platform and creates a GitHub release with the archives, the install
+# scripts and the CHANGELOG.md entry. Runs on a v* tag, whose version must match package.json
+# (e.g. v0.1.0, or v0.1.0-rc1 for a prerelease). Run it by hand ("Run workflow") to build and
+# smoke-test from any branch; it only releases from a tag with dry-run off.
 
 on:
   push:
@@ -13,9 +15,166 @@ on:
         type: boolean
         default: true
 
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
-  placeholder:
+  version:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    defaults:
+      run:
+        shell: bash
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      prerelease: ${{ steps.version.outputs.prerelease }}
+      changes: ${{ steps.changelog.outputs.changes }}
     steps:
-      - run: echo "Release workflow not implemented yet (ref ${{ github.ref_name }}, dry-run ${{ inputs.dry-run }})."
+      - uses: actions/checkout@v7
+
+      - name: Check the tag against package.json
+        id: version
+        run: |
+          version=$(node -p "require('./package.json').version")
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            tag="${GITHUB_REF_NAME#v}"
+            if [[ "$tag" != "$version" ]]; then
+              echo "::error::Tag $GITHUB_REF_NAME does not match the package.json version $version."
+              exit 1
+            fi
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          # A semver prerelease (0.1.0-rc1) is released as a GitHub prerelease.
+          [[ "$version" == *-* ]] && prerelease=true || prerelease=false
+          echo "prerelease=$prerelease" >> "$GITHUB_OUTPUT"
+
+      - name: Get the changelog entry
+        id: changelog
+        uses: GNS-Science/changelog-reader-action@master
+        with:
+          validation_depth: 10
+          version: ${{ steps.version.outputs.version }}
+          path: CHANGELOG.md
+
+  build:
+    needs: version
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: linux-x64, runner: ubuntu-latest, builder: --linux --x64, asset: nzshm-mapchart-linux-x64.tar.gz, smoke: true }
+          - { name: linux-arm64, runner: ubuntu-24.04-arm, builder: --linux --arm64, asset: nzshm-mapchart-linux-arm64.tar.gz, smoke: true }
+          - { name: win-x64, runner: windows-latest, builder: --win --x64, asset: nzshm-mapchart-win-x64.zip, smoke: true }
+          - { name: mac-arm64, runner: macos-latest, builder: --mac --arm64, asset: nzshm-mapchart-mac-arm64.tar.gz, smoke: true }
+          # Built on Apple Silicon: no native modules, so no Intel runner is needed. Not smoke-tested.
+          - { name: mac-x64, runner: macos-latest, builder: --mac --x64, asset: nzshm-mapchart-mac-x64.tar.gz, smoke: false }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Build
+        run: npm run dist -- ${{ matrix.builder }}
+
+      - name: Check the archive
+        run: ls -l release && test -f "release/${{ matrix.asset }}"
+
+      - name: Unpack the archive
+        if: matrix.smoke
+        run: |
+          dir="$RUNNER_TEMP/unpacked"
+          mkdir -p "$dir"
+          case "${{ matrix.asset }}" in
+            *.zip) 7z x -y -o"$dir" "release/${{ matrix.asset }}" > /dev/null ;;
+            *) tar -xzf "release/${{ matrix.asset }}" -C "$dir" ;;
+          esac
+          # The binary: Contents/MacOS/nzshm-mapchart in the .app on macOS, nzshm-mapchart(.exe) elsewhere.
+          bin=$(find "$dir" -type f \( -path '*/Contents/MacOS/nzshm-mapchart' -o -name nzshm-mapchart.exe -o \( -name nzshm-mapchart -not -path '*.app/*' \) \) | head -n 1)
+          if [[ -z "$bin" ]]; then
+            echo "::error::No nzshm-mapchart binary in ${{ matrix.asset }}."
+            find "$dir" -maxdepth 3
+            exit 1
+          fi
+          if [[ "$RUNNER_OS" == Windows ]]; then bin=$(cygpath -w "$bin"); fi
+          echo "Binary: $bin"
+          echo "NZSHM_MAPCHART_BIN=$bin" >> "$GITHUB_ENV"
+
+      - name: Install Xvfb
+        if: matrix.smoke && runner.os == 'Linux'
+        run: command -v xvfb-run || (sudo apt-get update && sudo apt-get install -y xvfb)
+
+      # The smoke scripts start the packaged binary as an MCP server over stdio (with
+      # --no-sandbox on Linux) and call every tool.
+      - name: Smoke test (2D maps and charts)
+        if: matrix.smoke
+        run: |
+          if [[ "$RUNNER_OS" == Linux ]]; then run="xvfb-run -a"; else run=""; fi
+          $run node scripts/smoke.mjs "$RUNNER_TEMP/smoke-${{ matrix.name }}.png"
+
+      - name: Smoke test (3D)
+        if: matrix.smoke
+        run: |
+          if [[ "$RUNNER_OS" == Linux ]]; then run="xvfb-run -a"; else run=""; fi
+          $run node scripts/smoke3d.mjs "$RUNNER_TEMP/smoke3d-${{ matrix.name }}.png"
+
+      - name: Upload screenshots
+        if: always() && matrix.smoke
+        uses: actions/upload-artifact@v7
+        with:
+          name: smoke-${{ matrix.name }}
+          path: ${{ runner.temp }}/*.png
+          if-no-files-found: ignore
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: asset-${{ matrix.name }}
+          path: release/${{ matrix.asset }}
+          if-no-files-found: error
+          retention-days: 7
+
+  release:
+    needs: [version, build]
+    if: startsWith(github.ref, 'refs/tags/v') && !inputs.dry-run
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: asset-*
+          path: assets
+          merge-multiple: true
+
+      - run: ls -l assets
+
+      - name: Create the GitHub release
+        uses: GNS-Science/action-gh-release@master
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          body: ${{ needs.version.outputs.changes }}
+          # The install scripts are attached too, so their releases/latest/download URLs stay stable.
+          files: |
+            assets/*
+            install.sh
+            install.ps1
+          draft: false
+          prerelease: ${{ needs.version.outputs.prerelease }}
+          fail_on_unmatched_files: false
