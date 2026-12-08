@@ -77,6 +77,10 @@ If other NSHM repos need Node, `test.yml` could later become a `node-run-tests.y
 
 Moved from npm to Yarn 4 (corepack, `packageManager: yarn@4.18.0`), like nzshm-llm-tools and weka: `.yarnrc.yml` with `nodeLinker: node-modules` and the same 7-day `npmMinimalAgeGate` (replacing `.npmrc`'s `min-release-age=7`), and `yarn.lock` instead of `package-lock.json`. Differences from npm handled: Yarn doesn't install peer dependencies, so deck.gl's (`@loaders.gl/core`, `@luma.gl/core`, `engine`, `shadertools`) are now listed; and it doesn't run `pre*` scripts, so `start` runs `vendor.mjs` itself.
 
+## 5b. Install test ✅
+
+`install-test.yml`, run by hand with a release tag (or empty for the latest): on all five platforms, mac-x64 on an Intel runner (`macos-15-intel`), it installs with the README's commands, the install script downloaded from the release (`curl … | sh`, and `irm … | iex` in Windows PowerShell 5.1). It then checks the registration with `claude mcp get` (Claude Code from npm; under `xvfb-run` on Linux), runs both smoke tests against the installed binary, installs again as an update, and uninstalls. A workflow that only runs by hand can only be started once it's on `main`.
+
 ## 6. Risks to check in packaged builds ⬜
 
 - ✅ **Windows:** the GUI-subsystem exe has to work over stdio. `src/main.js` reads fd 0. Installed `v0.1.0-rc1` with `install.ps1` (version from `$env:NZSHM_MAPCHART_VERSION`), registered and ran in Claude Code. The first 3D view after install was slow to open, and fast after a restart: a first-run cost (likely Defender scanning the new files, or the GPU shader cache).

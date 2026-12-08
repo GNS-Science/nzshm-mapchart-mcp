@@ -147,6 +147,8 @@ HOME=$(mktemp -d) sh install.sh --archive release/nzshm-mapchart-linux-x64.tar.g
 
 `.github/workflows/release.yml` checks that the tag matches the `package.json` version and that `CHANGELOG.md` has an entry for it, builds and smoke-tests on each platform, and creates the GitHub release with the archives, `install.sh`, `install.ps1` and the changelog entry. A version with a suffix (`0.1.0-rc1`) becomes a prerelease. To try the build without releasing, run the workflow by hand from the Actions tab ("Run workflow", any branch).
 
+To test a published release as users install it, run the "Install test" workflow by hand (`.github/workflows/install-test.yml`), with a tag such as `v0.1.0-rc1` or empty for the latest release. On Linux (x64, arm64), Windows (in Windows PowerShell 5.1) and macOS (arm64, and x64 on an Intel runner), it downloads the install script from the release and runs it as the README says, checks that Claude Code has it registered and connected, runs both smoke tests against the installed binary, installs again as an update, and uninstalls.
+
 Optionally, install the pre-push hook, which refuses to push a version tag that has no changelog entry:
 
 ```bash
