@@ -1,6 +1,6 @@
 # Public release plan
 
-Status: steps 0–3, `test.yml` and `release.yml` done (✅); First dry run: linux-x64, linux-arm64 and win-x64 built and passed both smoke tests (so Windows stdio works); macOS failed to sign, fixed since. Next: step 4. Items marked ⬜ are open. Tracks [issue #1](https://github.com/GNS-Science/nzshm-mapchart-mcp/issues/1).
+Status: steps 0–3, `test.yml` and `release.yml` done (✅); First dry run: linux-x64, linux-arm64 and win-x64 built and passed both smoke tests (so Windows stdio works); macOS failed to sign, fixed since. Second dry run: all five build, and all four smoke-tested ones pass (mac-arm64 included, so the ad-hoc signature runs). Next: step 4. Items marked ⬜ are open. Tracks [issue #1](https://github.com/GNS-Science/nzshm-mapchart-mcp/issues/1).
 
 ## 0. Decisions ✅
 
@@ -25,7 +25,7 @@ See [packaging-plan.md](packaging-plan.md), "Slimming the build".
 1. `scripts/vendor.mjs` copies the 9 renderer files, and Leaflet's 5 images, into `vendor/` (gitignored). It runs on `postinstall` and `prestart`. The 3 HTML pages load them from there.
 2. `scripts/build.mjs` bundles `src/main.js` with esbuild into `dist/main.js` (1.6 MB, ESM, `electron` external, a `require` shim for CommonJS dependencies). `src/laz-rs.js` imports the laz-rs loader by file path so it gets bundled; the wasm is copied to `dist/`, where `src/pointcloud.js` looks first. `src/window.js` finds `src/renderer` and `src/preload.cjs` from `app.getAppPath()`.
 3. electron-builder config (`build` in `package.json`): `electronLanguages: ['en-US']`; targets `dir` plus tar.gz on Linux and macOS, zip on Windows; `artifactName: nzshm-mapchart-${os}-${arch}.${ext}` (`os` is `linux`, `mac` or `win`); ad-hoc signing on macOS (`identity: '-'`); `files` limited to `dist/`, `vendor/`, `src/renderer`, `src/preload.cjs` and `assets`; `extraMetadata.main` points at `dist/main.js`; `publish: null`. All npm packages are now dev dependencies, so no `node_modules` ships.
-4. `npm run dist` builds it. Linux x64: 279 MB unpacked, app.asar 4.5 MB, tar.gz 118 MB. The Linux archives have one top-level folder (`nzshm-mapchart-linux-x64/`), which the install script must strip; the Windows zip has none. `npm start` still runs from source.
+4. `npm run dist` builds it. Linux x64: 279 MB unpacked, app.asar 4.5 MB, tar.gz 118 MB. The Linux archives have one top-level folder (`nzshm-mapchart-linux-x64/`), which the install script must strip; the Windows zip has none; the macOS tar.gz has `nzshm-mapchart.app/` at its top. `npm start` still runs from source.
 5. The smoke scripts take `NZSHM_MAPCHART_BIN` to test a packaged binary (`--no-sandbox` added on Linux). Both pass on the Linux x64 build, 3D and LAS point clouds included.
 
 Found: the packaged Linux binary aborts without `--no-sandbox` (the SUID `chrome-sandbox` error, step 6), also on this dev machine.
