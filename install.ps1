@@ -26,7 +26,10 @@ $Dir = Join-Path $env:LOCALAPPDATA $Name
 function Get-Claude {
   # claude.exe from the native installer, or claude.cmd from npm (not claude.ps1, which the
   # execution policy may block).
-  Get-Command claude -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+  $cmd = Get-Command claude -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+  if ($cmd) { return $cmd }
+  # Where the native installer puts it; not on the PATH until a new window.
+  Get-Command (Join-Path $env:USERPROFILE '.local\bin\claude.exe') -CommandType Application -ErrorAction SilentlyContinue
 }
 
 # Runs claude with the given arguments; returns its exit code and output.
@@ -136,8 +139,13 @@ function Install-NzshmMapchart {
     Write-Host 'Restart Claude Code to use it.'
   } else {
     Write-Host ''
-    Write-Host "Claude Code (claude) isn't on your PATH. Once it is, register the app with:"
+    Write-Host "Claude Code (claude) isn't on your PATH, so the app isn't registered yet."
+    Write-Host 'Install Claude Code (https://code.claude.com/docs/en/setup):'
+    Write-Host '  irm https://claude.ai/install.ps1 | iex'
+    Write-Host 'then, in a new PowerShell window, register the app with:'
     Write-Host "  claude mcp add --scope user $Name -- `"$bin`""
+    Write-Host "Or, in the VS Code extension, add it with /mcp in the chat panel: a user-scope stdio server"
+    Write-Host "named $Name, command $bin."
   }
 }
 

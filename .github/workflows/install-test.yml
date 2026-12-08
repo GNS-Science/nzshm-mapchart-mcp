@@ -44,10 +44,21 @@ jobs:
           corepack enable
           yarn install --immutable
 
-      - name: Install Claude Code
+      # The native installer, as recommended. It puts claude in ~/.local/bin, which isn't on the
+      # PATH until a new shell; the install scripts look there too, so it's only added to the
+      # PATH after them (Add claude to the PATH).
+      - name: Install Claude Code (Linux, macOS)
+        if: runner.os != 'Windows'
         run: |
-          npm install -g @anthropic-ai/claude-code
-          claude --version
+          curl -fsSL https://claude.ai/install.sh | bash
+          "$HOME/.local/bin/claude" --version
+
+      - name: Install Claude Code (Windows)
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          irm https://claude.ai/install.ps1 | iex
+          & "$env:USERPROFILE\.local\bin\claude.exe" --version
 
       - name: Install Xvfb
         if: runner.os == 'Linux'
@@ -85,14 +96,18 @@ jobs:
           if ($env:VERSION) { $env:NZSHM_MAPCHART_VERSION = $env:VERSION }
           irm "$env:SCRIPT_BASE/install.ps1" | iex
 
+      - name: Add claude to the PATH
+        run: |
+          if [[ "$RUNNER_OS" == Windows ]]; then cygpath -w "$USERPROFILE/.local/bin"; else echo "$HOME/.local/bin"; fi >> "$GITHUB_PATH"
+
       - name: Check the install
         run: &check |
           test -x "$NZSHM_MAPCHART_BIN" || { echo "::error::No binary at $NZSHM_MAPCHART_BIN"; ls -la "$INSTALL_DIR" || true; exit 1; }
           out=$(claude mcp get nzshm-mapchart 2>&1) || { echo "$out"; echo "::error::Not registered."; exit 1; }
           echo "$out"
           grep -q 'Scope: User' <<< "$out" || { echo "::error::Not registered at user scope."; exit 1; }
-          # Claude Code skips its connection check in an untrusted folder (as here), so check that the
-          # registered command is the installed binary; the smoke tests then start that command.
+          # claude mcp get doesn't check the connection here ("folder not trusted", observed in CI), so
+          # check that the registered command is the installed binary; the smoke tests start that command.
           field() { sed -n "s/^ *$1: *//p" <<< "$out" | tr -d '\r' | sed 's/ *$//'; }
           want_cmd="$NZSHM_MAPCHART_BIN"
           if [[ "$RUNNER_OS" == Windows ]]; then want_cmd=$(cygpath -w "$want_cmd"); fi

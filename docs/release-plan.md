@@ -79,7 +79,11 @@ Moved from npm to Yarn 4 (corepack, `packageManager: yarn@4.18.0`), like nzshm-l
 
 ## 5b. Install test ✅
 
-`install-test.yml`, run by hand with a release tag (or empty for the latest): on all five platforms, mac-x64 on an Intel runner (`macos-15-intel`), it installs with the README's commands, the install script downloaded from the release (`curl … | sh`, and `irm … | iex` in Windows PowerShell 5.1). It then checks with `claude mcp get` (Claude Code from npm) that the registered command and arguments are the installed binary: Claude Code skips its connection check in an untrusted folder, which a CI checkout is. Then it runs both smoke tests against the installed binary, installs again as an update, and uninstalls. A workflow that only runs by hand can only be started once it's on `main`.
+`install-test.yml`, run by hand with a release tag (or empty for the latest): on all five platforms, mac-x64 on an Intel runner (`macos-15-intel`), it installs with the README's commands, the install script downloaded from the release (`curl … | sh`, and `irm … | iex` in Windows PowerShell 5.1). Claude Code comes from its native installer, and is put on the PATH only after the install script ran, which so finds it in `~/.local/bin` as on a fresh machine. It then checks with `claude mcp get` that the registered command and arguments are the installed binary: in CI, `claude mcp get` reports "Not checked (folder not trusted)" instead of connecting (observed; the docs only describe this for `.mcp.json` servers). Then it runs both smoke tests against the installed binary, installs again as an update, and uninstalls. A workflow that only runs by hand can only be started once it's on `main`.
+
+## 5c. Clients ✅
+
+Checked against the Claude Code docs (2026-12-09): the app works wherever Claude Code runs, as user-scope servers in `~/.claude.json` are shared: the CLI, the VS Code and JetBrains extensions, and Claude Desktop's Code tab. Not in Claude Desktop's regular chat (its own `claude_desktop_config.json`, no file or shell access). The VS Code extension doesn't put `claude` on the PATH; JetBrains needs the CLI installed. So the README asks for the CLI (native installer), and the install scripts also look for `claude` where the native installer puts it (`~/.local/bin`, `%USERPROFILE%\.local\bin`), and without it print how to install it, or to add the server with `/mcp` in VS Code.
 
 ## 6. Risks to check in packaged builds ⬜
 

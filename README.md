@@ -12,7 +12,19 @@ Lets Claude Code create chart and map windows, that Claude can draw in and read 
 
 ## Installation
 
-You need [Claude Code](https://claude.com/claude-code).
+You need [Claude Code](https://code.claude.com/docs/en/setup), with the `claude` command on your PATH. The script uses it to register the app. Install it with:
+
+```bash
+curl -fsSL https://claude.ai/install.sh | bash        # Linux, macOS
+```
+
+```powershell
+irm https://claude.ai/install.ps1 | iex               # Windows
+```
+
+The app then works wherever Claude Code runs: in the terminal, the VS Code and JetBrains extensions, and the Code tab of Claude Desktop. It doesn't work in Claude Desktop's regular chat, which has its own MCP servers and no file or shell access.
+
+The VS Code extension alone doesn't put `claude` on your PATH. Without it, the script installs the app and prints the command and path to register it; add it instead with `/mcp` in the extension's chat panel.
 
 Linux and macOS:
 

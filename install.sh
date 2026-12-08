@@ -34,12 +34,19 @@ while [ $# -gt 0 ]; do
   esac
 done
 
-has_claude() { command -v claude > /dev/null 2>&1; }
+# claude on the PATH, or where the native installer puts it (not on the PATH until a new shell).
+CLAUDE=""
+if command -v claude > /dev/null 2>&1; then
+  CLAUDE=claude
+elif [ -x "$HOME/.local/bin/claude" ]; then
+  CLAUDE="$HOME/.local/bin/claude"
+fi
+has_claude() { [ -n "$CLAUDE" ]; }
 
 # Removes the user-scope registration, if there is one.
 unregister() {
   if has_claude; then
-    claude mcp remove --scope user "$NAME" > /dev/null 2>&1 || true
+    "$CLAUDE" mcp remove --scope user "$NAME" > /dev/null 2>&1 || true
   fi
 }
 
@@ -127,11 +134,16 @@ fi
 
 if has_claude; then
   unregister
-  claude mcp add --scope user "$NAME" -- "$@" > /dev/null || die "claude mcp add failed."
+  "$CLAUDE" mcp add --scope user "$NAME" -- "$@" > /dev/null || die "claude mcp add failed."
   say "Registered with Claude Code as the user-scope MCP server $NAME."
   say "Restart Claude Code to use it."
 else
   say ""
-  say "Claude Code (claude) isn't on your PATH. Once it is, register the app with:"
+  say "Claude Code (claude) isn't on your PATH, so the app isn't registered yet."
+  say "Install Claude Code (https://code.claude.com/docs/en/setup):"
+  say "  curl -fsSL https://claude.ai/install.sh | bash"
+  say "then register the app with:"
   say "  claude mcp add --scope user $NAME -- $hint"
+  say "Or, in the VS Code extension, add it with /mcp in the chat panel: a user-scope stdio server"
+  say "named $NAME, command $bin$( [ "$os" = linux ] && printf ', argument --no-sandbox' )."
 fi
