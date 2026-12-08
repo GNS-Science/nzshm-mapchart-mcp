@@ -90,5 +90,5 @@ Moved from npm to Yarn 4 (corepack, `packageManager: yarn@4.18.0`), like nzshm-l
 3. ✅ Step 3.
 4. ✅ `release.yml`.
 5. ✅ Step 4.
-6. Test release `v0.1.0-rc1`.
+6. Test release `v0.1.0-rc1`, tagged on `chore/release`. The `CHANGELOG.md` entry is titled `[0.1.0-rc1]` for it; for 0.1.0, retitle it `[0.1.0] - <date>` and run `yarn version 0.1.0`.
 7. `v0.1.0`.
