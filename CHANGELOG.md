@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-10
+
+### Changed
+
+- Install scripts find Claude Code in `~/.local/bin` when it isn't on the PATH yet, and explain how to install it or register the app from the VS Code extension.
+- `install.ps1` takes the release to install from `NZSHM_MAPCHART_VERSION` when piped to `iex`.
+- README: installation requirements, where the app works, and uninstalling on Windows.
+
 ## [0.1.0-rc1] - 2026-12-08
 
 ### Added
