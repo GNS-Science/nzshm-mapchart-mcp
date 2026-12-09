@@ -1,6 +1,6 @@
 # nzshm-mapchart-mcp
 
-Lets Claude Code create chart and map windows, that Claude can draw in and read from, for free exploration of datasets.
+Lets Claude Code create chart and map windows that Claude can draw in and read from, for free exploration of datasets.
 
 ## Features
 
