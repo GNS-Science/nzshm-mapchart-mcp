@@ -510,7 +510,9 @@ export function createMcpServer({ mapView, chartView, openPath, notesOptions = {
         if (!kind) ({ kind, id } = lastWindow);
         if (kind === 'chart') {
             const shot = hires ? await chartLinks.png(id) : await chartLinks.screenshot(id);
-            const [svg, { chart, selectedCount, selectedStats }] = await Promise.all([chartLinks.svg(shot.id), chartLinks.state(shot.id)]);
+            // One after the other: a stale window is redrawn once, by the first.
+            const svg = await chartLinks.svg(shot.id);
+            const { chart, selectedCount, selectedStats } = await chartLinks.state(shot.id);
             const facts = { kind, chart, ...chartLinks.about(shot.id), links: drawnBy('chart', shot.id), selectedCount, selectedStats };
             return { png: shot.png, svg, window: { kind, id: shot.id, title: chart.title }, facts };
         }
