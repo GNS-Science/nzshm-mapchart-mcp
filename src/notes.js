@@ -8,15 +8,12 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { z } from 'zod';
-import { json } from './results.js';
+import { json, windowArgs, windowTarget } from './shared.js';
 
 /** The notes part of the server instructions, for the notebook in folder "dir". */
 export const notesInstructions = (dir) => `Notes: each window's Snapshot button adds a screenshot and the user's optional note to this session's notebook, ${dir} (created by the first snapshot): notes.html (opened in the browser after the first snapshot), notes.json and the PNGs. Read notes.json when the user asks about their notes.
 Snapshots are described with the "description" given to map_show_layer, map_show_model and chart_show, so always give one: how the data was made, in a line (inputs with paths, method, filters, cut-offs), e.g. "MFD of the joint solution C:/runs/x/solution.zip" or "PGA 2% in 50 years, and fault section participation rates cut off at 80%"; not what the window shows.
 Use notes_add only when the user asks.`;
-
-/** The "description" argument of map_show_layer, map_show_model and chart_show. */
-export const describeArg = z.string().optional().describe('How the data was made, in a line: inputs with paths, method, filters, cut-offs. Describes snapshots in the notes');
 
 const FORMAT = 'nzshm-mapchart-notes/1';
 const FILE_JSON = 'notes.json';
@@ -79,7 +76,7 @@ export class Notebook {
         if (window) entry.window = window;
         if (png) {
             fs.mkdirSync(this.dir, { recursive: true });
-            entry.image = `${String(id).padStart(3, '0')}-${window ? `${window.kind}-${slug(window.id)}` : 'snapshot'}.png`;
+            entry.image = `${String(id).padStart(3, '0')}-${window ? windowStem(window) : 'snapshot'}.png`;
             fs.writeFileSync(path.join(this.dir, entry.image), png);
             if (svg) {
                 entry.svg = entry.image.replace(/\.png$/, '.svg');
@@ -123,7 +120,7 @@ function readNotebook(dir) {
     try {
         data = JSON.parse(fs.readFileSync(file, 'utf8'));
     } catch (e) {
-        throw new Error(`${file} is not valid JSON (${e.message}); fix or move it before adding notes there.`);
+        throw new Error(`${file} is not valid JSON (${e.message}); fix or move it before adding notes there.`, { cause: e });
     }
     if (data?.format !== FORMAT || !Array.isArray(data.entries)) throw new Error(`${file} is not a notebook (format "${FORMAT}").`);
     return data;
@@ -142,6 +139,8 @@ function writeAtomic(file, text) {
 }
 
 const slug = (s) => String(s).replace(/[^A-Za-z0-9_-]+/g, '_').slice(0, 40) || 'x';
+// A window's file name, without extension: "map-main", "chart-mfd".
+export const windowStem = (w) => `${w.kind}-${slug(w.id)}`;
 
 // ---- descriptions ----
 
@@ -183,9 +182,12 @@ function textHtml(text) {
         .join('');
 }
 
+// What an entry shows, as its heading says: "Chart <title>", "Map <id>" or "Note".
+export const windowName = (w) => (w ? `${w.kind === 'chart' ? 'Chart' : 'Map'} ${w.title ?? w.id}` : 'Note');
+
 function entryHtml(e) {
     const time = new Date(e.time).toLocaleString('en-NZ', { dateStyle: 'medium', timeStyle: 'short' });
-    const what = e.window ? `${e.window.kind === 'chart' ? 'Chart' : 'Map'} ${e.window.title ?? e.window.id}` : 'Note';
+    const what = windowName(e.window);
     const by = e.author === 'claude' ? ' · added by Claude' : '';
     return `<section class="entry" id="n${e.id}">
 <h2><a href="#n${e.id}">${e.id}</a> ${esc(what)} <span class="meta">${esc(time)}${by}</span></h2>
@@ -268,7 +270,7 @@ export function windowNotes(notebook, { capture, openPath }) {
     };
 }
 
-// ---- the tool ----
+// ---- the tools ----
 
 /**
  * Registers notes_add.
@@ -285,15 +287,13 @@ export function registerNotesTool(server, notebook, { capture }) {
                 'Add a snapshot of map "map", chart "chart" or the current window to the notes, with an optional note. ' +
                 'It is described with its data\'s descriptions unless "description" is given. Only when the user asks.',
             inputSchema: {
-                map: z.string().optional().describe('Map id'),
-                chart: z.string().optional().describe('Chart id'),
+                ...windowArgs,
                 text: z.string().optional().describe('Note (Markdown: paragraphs, "- " lists, **bold**)'),
                 description: z.string().optional().describe('Replaces the automatic description'),
             },
         },
         async ({ map, chart, text, description }) => {
-            if (map !== undefined && chart !== undefined) throw new Error('Give "map" or "chart", not both.');
-            const shot = await capture(chart !== undefined ? { kind: 'chart', id: chart } : map !== undefined ? { kind: 'map', id: map } : {});
+            const shot = await capture(windowTarget({ map, chart }));
             const { facts: _, image, svg, ...entry } = notebook.add({ author: 'claude', ...shot, description, note: text });
             return json({ added: { ...entry, image: path.join(notebook.dir, image), ...(svg && { svg: path.join(notebook.dir, svg) }) }, document: notebook.documentPath });
         },

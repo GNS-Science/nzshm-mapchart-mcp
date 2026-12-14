@@ -5,7 +5,7 @@
 import { spawn } from 'node:child_process';
 import path from 'node:path';
 import { z } from 'zod';
-import { json } from './results.js';
+import { json } from './shared.js';
 
 export const LINK_INSTRUCTIONS = `Links: for a map layer or chart that should follow the selection or drawn shapes in another window ("plot the MFD of the ruptures in my selection"), make a link so it redraws by itself:
 1. Write a script that reads the source state as JSON on stdin and prints one JSON object on stdout (log to stderr).

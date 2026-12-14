@@ -170,8 +170,11 @@ export class AppWindow {
         });
     }
 
-    /** PNG of the area the page's "flush" reports (e.g. the map without its side panel). */
-    async screenshot() {
+    /**
+     * PNG of the area the page's "flush" reports (e.g. the map without its side panel). full:
+     * at the display's resolution, rather than shrunk to the page's size.
+     */
+    async screenshot({ full = false } = {}) {
         if (!this.win.isVisible()) this.win.showInactive();
         // Let the page paint pending changes (Leaflet redraws on animation frames) first.
         this.win.webContents.invalidate();
@@ -180,7 +183,7 @@ export class AppWindow {
         // On scaled displays (e.g. 150%) the capture has more pixels than the page; shrink it to
         // the page's size, since an image costs tokens by its pixel count.
         const width = rect?.width > 0 ? rect.width : this.win.getContentBounds().width;
-        return image.getSize().width > width ? image.resize({ width, quality: 'good' }).toPNG() : image.toPNG();
+        return !full && image.getSize().width > width ? image.resize({ width, quality: 'good' }).toPNG() : image.toPNG();
     }
 
     failPending(message) {

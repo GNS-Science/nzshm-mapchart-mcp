@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import bbox from '@turf/bbox';
 import booleanIntersects from '@turf/boolean-intersects';
 import { whereTest } from './select.js';
+import { fieldNames, numericStats, pickFields } from './shared.js';
 
 export const COLORMAPS = ['viridis', 'magma', 'plasma', 'inferno', 'rdbu', 'turbo'];
 export const SCALES = ['linear', 'log'];
@@ -36,7 +37,7 @@ export function loadGeoJson({ geojson, path }) {
         try {
             data = JSON.parse(data);
         } catch (e) {
-            throw new Error(`Not valid JSON: ${e.message}`);
+            throw new Error(`Not valid JSON: ${e.message}`, { cause: e });
         }
     }
     if (!data || typeof data !== 'object') throw new Error('GeoJSON must be an object.');
@@ -307,18 +308,6 @@ function boxesOverlap(a, b) {
     return a[0] <= b[2] && b[0] <= a[2] && a[1] <= b[3] && b[1] <= a[3];
 }
 
-/** Every key used by the rows (objects; nulls are skipped). */
-export function fieldNames(rows) {
-    const names = new Set();
-    for (const r of rows) for (const k of Object.keys(r ?? {})) names.add(k);
-    return [...names];
-}
-
-/** The row with only "fields" (all of it when not given). */
-export function pickFields(row, fields) {
-    return fields ? Object.fromEntries(fields.map((k) => [k, row?.[k]])) : row;
-}
-
 /** The style settings in use: the plain colour, or the colormap when colouring by a property. */
 function summariseStyle(s) {
     const paint = { weight: s.weight, opacity: s.opacity, fillOpacity: s.fillOpacity, radius: s.radius, zScale: s.zScale, extrudeBy: s.extrudeBy };
@@ -327,26 +316,6 @@ function summariseStyle(s) {
         : { color: s.color, ...paint };
     if (s.mode === 'categorical') out.categories = s.categories.slice(0, 20);
     return Object.fromEntries(Object.entries(out).filter(([, v]) => v !== undefined));
-}
-
-/** Count, min, max, mean and sum of each numeric property over all rows. */
-export function numericStats(rows, fields) {
-    // A Map, so property names like __proto__ are ordinary keys.
-    const stats = new Map();
-    for (const r of rows) {
-        for (const k of fields ?? Object.keys(r ?? {})) {
-            const v = r?.[k];
-            if (typeof v !== 'number' || !Number.isFinite(v)) continue;
-            let s = stats.get(k);
-            if (!s) stats.set(k, (s = { count: 0, min: Infinity, max: -Infinity, mean: 0, sum: 0 }));
-            s.count++;
-            s.sum += v;
-            if (v < s.min) s.min = v;
-            if (v > s.max) s.max = v;
-        }
-    }
-    for (const s of stats.values()) s.mean = s.sum / s.count;
-    return Object.fromEntries(stats);
 }
 
 /** Min and max of a numeric array, without spreading it onto the stack. */

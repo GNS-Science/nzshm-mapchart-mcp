@@ -6,6 +6,7 @@ import path from 'node:path';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { createMcpServer } from '../src/mcp.js';
+import { exportMarkdown, writeExport } from '../src/export.js';
 import { defaultNotesDir, describe, Notebook } from '../src/notes.js';
 
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'notes-'));
@@ -121,7 +122,8 @@ class FakeMap {
         if (method === 'setSelection') this.state.selected = params.selected;
         return method === 'getState' ? this.state : {};
     }
-    async screenshot() {
+    async screenshot(opts) {
+        this.shotOpts = opts;
         return Buffer.from('map-png');
     }
     close() {}
@@ -137,6 +139,7 @@ class FakeChart extends FakeMap {
         return Buffer.from('chart-png');
     }
     async request(method, params) {
+        if (method === 'png') return `data:image/png;base64,${Buffer.from(`chart-png-x${params.scale}`).toString('base64')}`;
         return method === 'svg' ? '<svg>chart</svg>' : super.request(method, params);
     }
     setTitle() {}
@@ -271,4 +274,57 @@ test('notes_add snapshots a window on request, with a note', async () => {
     const own = (await call('notes_add', { map: 'main', description: 'Two NZ faults, by hand' })).value.added;
     assert.equal(own.description, 'Two NZ faults, by hand');
     assert.equal((await call('notes_add', { map: 'main', chart: 'x' })).isError, true);
+});
+
+// ---- export ----
+
+test('writeExport writes all files under one stem, adding -1, -2, … when any exists', () => {
+    const d = tmp();
+    const md = (base) => `![x](${base}.png)`;
+    assert.deepEqual(writeExport(path.join(d, 'fig.png'), 'x', { png: 'a' }, md), { png: path.join(d, 'fig.png'), md: path.join(d, 'fig.md') });
+    // Only the .md of the next stem exists: that stem is skipped as a whole.
+    fs.writeFileSync(path.join(d, 'fig-1.md'), 'mine');
+    const second = writeExport(path.join(d, 'fig'), 'x', { png: 'b' }, md);
+    assert.deepEqual(second, { png: path.join(d, 'fig-2.png'), md: path.join(d, 'fig-2.md') });
+    assert.equal(fs.readFileSync(second.md, 'utf8'), '![x](fig-2.png)');
+    assert.equal(fs.readFileSync(path.join(d, 'fig-1.md'), 'utf8'), 'mine');
+    // A folder (existing, or ending in a separator, made if needed) gets the default name.
+    assert.equal(writeExport(d, 'chart-mfd', { png: 'c' }).png, path.join(d, 'chart-mfd.png'));
+    assert.equal(writeExport(path.join(d, 'new', 'sub') + path.sep, 'map-main', { png: 'd' }).png, path.join(d, 'new', 'sub', 'map-main.png'));
+    // Other dots stay in the name.
+    assert.equal(writeExport(path.join(d, 'fig.v2'), 'x', { png: 'e' }).png, path.join(d, 'fig.v2.png'));
+    assert.throws(() => writeExport('figs/fig', 'x', { png: 'f' }), /must be absolute/);
+});
+
+test('exportMarkdown has the heading, note, image and description of the notes entry', () => {
+    assert.equal(
+        exportMarkdown({ window: { kind: 'chart', id: 'mfd', title: 'MFD' }, note: 'Steep **tail**', description: 'MFD of C:/s.zip', image: 'my fig.png' }),
+        '## Chart MFD\n\nSteep **tail**\n\n![Chart MFD](my%20fig.png)\n\nMFD of C:/s.zip\n',
+    );
+    assert.equal(exportMarkdown({ window: { kind: 'map', id: 'main' }, description: 'd', image: 'm.png' }), '## Map main\n\n![Map main](m.png)\n\nd\n');
+});
+
+test('export writes a chart as a 2x PNG, its SVG and its notes text', async () => {
+    await call('chart_show', { id: 'rates', title: 'Rates', description: 'MFD of C:/s.zip', spec: { mark: 'bar' } });
+    const out = tmp();
+    const r = (await call('export', { path: out, text: 'Note' })).value;
+    assert.deepEqual(r.files, { png: path.join(out, 'chart-rates.png'), svg: path.join(out, 'chart-rates.svg'), md: path.join(out, 'chart-rates.md') });
+    assert.equal(fs.readFileSync(r.files.png, 'utf8'), 'chart-png-x2');
+    assert.equal(fs.readFileSync(r.files.svg, 'utf8'), '<svg>chart</svg>');
+    assert.equal(r.text, '## Chart Rates\n\nNote\n\n![Chart Rates](chart-rates.png)\n\nMFD of C:/s.zip\n');
+    assert.equal(fs.readFileSync(r.files.md, 'utf8'), r.text);
+    // Again: new names, and the notebook is untouched.
+    assert.equal((await call('export', { path: out, chart: 'rates' })).value.files.png, path.join(out, 'chart-rates-1.png'));
+    assert.equal(fs.existsSync(path.join(dir, 'notes.json')), false);
+});
+
+test('export writes a map at full resolution, without an SVG', async () => {
+    await call('map_show_layer', { id: 's', geojson: sections, description: 'Two faults' });
+    const out = tmp();
+    const r = (await call('export', { path: path.join(out, 'faults.md'), map: 'main', description: 'By hand' })).value;
+    assert.deepEqual(r.files, { png: path.join(out, 'faults.png'), md: path.join(out, 'faults.md') });
+    assert.deepEqual(mainMap.shotOpts, { full: true });
+    assert.equal(r.text, '## Map main\n\n![Map main](faults.png)\n\nBy hand\n');
+    assert.match((await call('export', { path: out, map: 'main', chart: 'x' })).text, /not both/);
+    assert.match((await call('export', { path: 'rel' })).text, /must be absolute/);
 });

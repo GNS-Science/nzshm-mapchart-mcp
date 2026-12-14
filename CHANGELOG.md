@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- `export` tool: writes a window to files for a document, such as a session summary that Claude writes: a high-resolution PNG, an SVG for charts, and Markdown with the text the notes would show. Existing files are never overwritten: `-1`, `-2`, … is added to the name.
+
+### Changed
+
+- Electron 45 (was 44).
+
 ## [0.1.0] - 2026-12-10
 
 ### Changed

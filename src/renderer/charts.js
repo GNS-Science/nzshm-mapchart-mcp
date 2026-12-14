@@ -525,7 +525,7 @@
             .join(' ');
     }
 
-    /** Count, min, max, mean and sum of each numeric field (as numericStats in layers.js). */
+    /** Count, min, max, mean and sum of each numeric field (as numericStats in shared.js). */
     function numericStats(rows, fields) {
         const stats = new Map();
         for (const k of fields) {
@@ -647,6 +647,11 @@
         svg: () => {
             if (!c.view) throw new Error('No chart is shown.');
             return c.view.toSVG();
+        },
+        // A PNG data URL of the chart alone, at "scale" times its size.
+        png: ({ scale = 2 } = {}) => {
+            if (!c.view) throw new Error('No chart is shown.');
+            return c.view.toImageURL('png', scale);
         },
         // Only the selected rows are sent, unless all rows are asked for: a chart may have many.
         getState({ fields, rows }) {

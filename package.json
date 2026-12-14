@@ -13,6 +13,7 @@
     "postinstall": "node scripts/vendor.mjs",
     "start": "node scripts/vendor.mjs && electron .",
     "test": "node --test \"test/*.test.js\"",
+    "lint": "eslint .",
     "build:coastline": "node scripts/build-coastline.mjs",
     "smoke": "node scripts/smoke.mjs",
     "build": "node scripts/build.mjs",
@@ -22,6 +23,7 @@
   "devDependencies": {
     "@deck.gl/core": "^9.4.1",
     "@deck.gl/layers": "^9.4.1",
+    "@eslint/js": "^10.0.1",
     "@geoman-io/leaflet-geoman-free": "^2.20.2",
     "@loaders.gl/core": "^4.5.4",
     "@loaders.gl/las": "^4.5.4",
@@ -29,14 +31,16 @@
     "@luma.gl/engine": "^9.4.2",
     "@luma.gl/shadertools": "^9.4.2",
     "@modelcontextprotocol/sdk": "^1.32.1",
-    "@turf/bbox": "^7.4.0",
-    "@turf/boolean-intersects": "^7.4.0",
-    "electron": "^44.7.2",
+    "@turf/bbox": "^7.5.1",
+    "@turf/boolean-intersects": "^7.5.1",
+    "electron": "^45.6.1",
     "electron-builder": "^26.18.0",
     "esbuild": "^0.28.2",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0",
     "leaflet": "^1.9.4",
     "vega": "^6.4.0",
-    "vega-embed": "^7.3.0",
+    "vega-embed": "^7.4.0",
     "vega-lite": "^6.5.0",
     "zod": "^4.6.7"
   },
@@ -108,5 +112,10 @@
       ]
     },
     "publish": null
+  },
+  "resolutions": {
+    "tar": "^8.0.3",
+    "app-builder-lib/minimatch": "^11.0.11",
+    "@electron/universal/minimatch": "^11.0.11"
   }
 }

@@ -21,6 +21,7 @@ Node 24 and Yarn 4 (through corepack, which pins the version in `package.json`),
 corepack enable
 yarn install         # copies the renderer libraries into vendor/
 yarn test            # unit tests
+yarn lint            # ESLint (eslint.config.js)
 yarn smoke           # starts the real app (Electron downloads its binary on first use), calls every tool, saves a screenshot
 ```
 
@@ -74,6 +75,7 @@ In both, `style.zScale` multiplies z (e.g. `-1000` when z is depth in km) and `s
 | `link_create` | Link two windows: when you change the selection or drawn shapes in the source (map or chart), a script is run and the target (map layer or chart) is redrawn from its output |
 | `link_list`, `link_remove` | List the links (runs, last run, last error), remove one |
 | `notes_add` | Add a snapshot of a window to the notebook (see [Notes](#notes)), with an optional note (when you ask Claude to) |
+| `export` | Write a map or chart to files for a document (see [Exporting](#exporting)) |
 
 Reusing an id replaces the layer, point cloud, chart or link with that id. On a map, layers and point clouds share one set of ids, so a new layer replaces a point cloud with its id, and the other way round.
 
@@ -104,6 +106,16 @@ Map and chart windows have a **Snapshot** button (in the map's side panel, above
   - `notes.json`: the entries (time, window, note, description), each with the facts at the time: layers and their sources, links, view, selection count and stats. For reuse elsewhere.
   - `001-map-main.png`, `002-chart-mfd.png`, …: the screenshots; charts also get an SVG (`002-chart-mfd.svg`), linked under the image in `notes.html`.
 - The notebook folder is `<date>_<time>_<pid>` (when the server started, and its process id) under `NZSHM_NOTES_DIR` if set, else under `Documents/nzshm-mapchart-notes`, so each server (each Claude Code session) has its own notes.
+
+## Exporting
+
+`export` writes a window (`map`, `chart`, or the current one) to files that a document can include, for example when you ask Claude to write up the session:
+
+- `<name>.png`: a chart alone (without the status bar) at twice its size, or a map area at the display's full resolution.
+- `<name>.svg`: charts only. Maps are drawn on a canvas (2D) or with WebGL (3D), so there is no vector version.
+- `<name>.md`: the text the notes would show: a heading, the optional note (`text`), the image and the description (how the data was made; `description` replaces it).
+
+`path` must be absolute. It is either a folder (an existing one, or a path ending in `/`), where the files are named `chart-<id>` or `map-<id>`, or a file stem such as `/docs/figs/mfd` (a `.png`, `.svg` or `.md` extension is dropped). If any of the files exists, `-1`, `-2`, … is added to the stem, so the files keep one name and nothing is overwritten. The result gives the paths and the Markdown. Exports don't go in the notebook.
 
 ## Linked windows
 
@@ -164,6 +176,8 @@ ln -s ../../hooks/pre-push-changelog .git/hooks/pre-push
 | `src/layers.js` | Layer store, GeoJSON validation, styles, spatial queries (pure Node) |
 | `src/charts.js` | Chart tool definitions |
 | `src/notes.js` | The notebook (notes.json, notes.html, screenshots), snapshot descriptions and the notes tools (pure Node) |
+| `src/export.js` | The export tool: a window to PNG, SVG and Markdown files (pure Node) |
+| `src/shared.js` | Shared by the tools: results, common arguments, row helpers (field names, stats) |
 | `src/links.js` | Links between windows: runs a script on each change and redraws the target |
 | `src/window.js` | Window lifecycle and the request/reply channel to a page (used by map and chart windows) |
 | `src/preload.cjs` | The narrow IPC bridge exposed to the pages |

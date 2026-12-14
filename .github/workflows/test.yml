@@ -33,6 +33,8 @@ jobs:
           corepack enable
           yarn install --immutable
 
+      - run: yarn lint
+
       - run: yarn test
 
   smoke:
