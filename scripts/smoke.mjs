@@ -223,7 +223,18 @@ const chartShotPath = shotPath.replace(/(\.png)?$/, '-chart.png');
 fs.writeFileSync(chartShotPath, Buffer.from(chartShot.content[0].data, 'base64'));
 const selShotPath = shotPath.replace(/(\.png)?$/, '-select.png');
 fs.writeFileSync(selShotPath, Buffer.from(selShot.content[0].data, 'base64'));
+// export: a chart (PNG, SVG, Markdown) and a map (PNG, Markdown), twice to check the -1 names.
+const exportDir = fs.mkdtempSync(path.join(os.tmpdir(), 'nzshm-mapchart-export-'));
+for (const args of [{ chart: 'bars' }, { chart: 'bars' }, { map: 'main' }]) {
+    const r = await call('export', { path: exportDir, ...args });
+    const { files } = JSON.parse(r.content[0].text);
+    const png = fs.readFileSync(files.png);
+    if (png.readUInt32BE(0) !== 0x89504e47 || (args.chart && !fs.readFileSync(files.svg, 'utf8').includes('<svg'))) {
+        failed++;
+        console.log(`FAIL export ${JSON.stringify(args)}: bad files ${JSON.stringify(files)}`);
+    } else console.log(`     ${Object.values(files).map((f) => path.basename(f)).join(', ')}; PNG ${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`);
+}
 await call('chart_remove', { id: 'pie' });
 await client.close();
-console.log(`screenshots: ${shotPath}, ${chartShotPath}, ${selShotPath}`);
+console.log(`screenshots: ${shotPath}, ${chartShotPath}, ${selShotPath}; exports: ${exportDir}`);
 process.exit(failed ? 1 : 0);

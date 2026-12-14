@@ -33,7 +33,7 @@ function readDataFile(file) {
  *   readers gives the ids of the links that read the chart; onNotes handles the window's notes buttons.
  * @returns {{state: (id: string) => Promise<object>, update: (id: string, out: {title?: string, spec?: object, path?: string}) => Promise<object>,
  *            notice: (id: string, notice: {key: string, text: string|null}) => Promise<void>,
- *            screenshot: (id?: string) => Promise<{png: Buffer, id: string}>, svg: (id: string) => Promise<string>, list: () => object[]}}
+ *            screenshot: (id?: string) => Promise<{png: Buffer, id: string}>, png: (id?: string, scale?: number) => Promise<{png: Buffer, id: string}>, svg: (id: string) => Promise<string>, list: () => object[]}}
  *   for links: a chart's state with all selected rows, a redraw with a new spec and/or data,
  *   and a notice (a failed run) shown over the chart; for the screenshot tool: a PNG of a chart
  *   (the active one by default); for get_state: the charts.
@@ -214,6 +214,12 @@ export function registerChartTools(server, chartView, hooks = {}) {
         async screenshot(id) {
             const e = entry(id);
             return { png: await call(e, () => e.view.screenshot()), id: e.chart.id };
+        },
+        /** High-resolution PNG of the active chart or chart "id": the chart alone, at "scale" times its size. */
+        async png(id, scale = 2) {
+            const e = entry(id);
+            const url = await call(e, () => e.view.request('png', { scale }));
+            return { png: Buffer.from(url.slice(url.indexOf(',') + 1), 'base64'), id: e.chart.id };
         },
         /** SVG of chart "id" (the chart alone, without the status bar). */
         async svg(id) {

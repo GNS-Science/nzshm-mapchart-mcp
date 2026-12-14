@@ -3,7 +3,7 @@
 //   view.ensure()          -> Promise<{ fresh: boolean }>  shows the window, creating it if needed
 //   view.isOpen()          -> boolean                      whether the window exists (shown or hidden)
 //   view.request(m, p)     -> Promise<any>                 calls the renderer
-//   view.screenshot()      -> Promise<Buffer>              PNG of the map area
+//   view.screenshot(o)     -> Promise<Buffer>              PNG of the map area (o.full: at the display's full resolution)
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import bbox from '@turf/bbox';
 import { z } from 'zod';
@@ -11,7 +11,7 @@ import { CHART_INSTRUCTIONS, registerChartTools } from './charts.js';
 import { areaGeometries, COLORMAPS, LayerStore, numericStats, pickFields, SCALES } from './layers.js';
 import { LINK_INSTRUCTIONS, Links, registerLinkTools } from './links.js';
 import { loadModel, modelToRenderer, summariseModel } from './models.js';
-import { describeArg, Notebook, notesInstructions, registerNotesTool, windowNotes } from './notes.js';
+import { describeArg, Notebook, notesInstructions, registerExportTool, registerNotesTool, windowNotes } from './notes.js';
 import { image, json } from './results.js';
 import { combine, modeSchema, whereSchema } from './select.js';
 
@@ -21,6 +21,7 @@ get_state lists the windows (active, hidden, links) and the notes folder; map_ge
 The user can click features (shift-click adds) and, in 2D, draw polygons, rectangles and markers. When they say "selected", "this area", "here" or "what I drew", call map_get_state first. map_select selects features for them (e.g. "highlight the Alpine fault", or those within a drawn area).
 Pass data over ~1 MB as a file "path", not inline.
 Take a screenshot only when asked or to check how something looks (~1,000 tokens each).
+To put a map or chart in a document you write (e.g. a summary of the session), export it: a high-resolution PNG, an SVG for charts, and its description as Markdown.
 3D: a new map with view "3d-map" or "3d-plain" opens a 3D window (deck.gl, orbit camera); all map tools work there.
 - "3d-map": lon/lat with z in metres up (style.zScale scales z, e.g. -1000 for depth in km), on OpenStreetMap tiles and the coastline.
 - "3d-plain": x, y, z in any one unit, no map. map_set_view's center is then [y, x], bounds [[ymin, xmin], [ymax, xmax]], and zoom log2 of pixels per unit.
@@ -133,6 +134,7 @@ export function createMcpServer({ mapView, chartView, openPath, notesOptions = {
     });
     registerLinkTools(server, links);
     registerNotesTool(server, notebook, { capture });
+    registerExportTool(server, { capture });
     const notesFromWindow = windowNotes(notebook, { capture, openPath });
 
     // Each map window has its own layers. map_show_layer opens new ones. A window is only
@@ -504,11 +506,12 @@ export function createMcpServer({ mapView, chartView, openPath, notesOptions = {
     );
 
     // A screenshot of a window (the one last drawn on or brought forward when no kind is
-    // given) and the facts about what it shows, for the notebook.
-    async function capture({ kind, id } = {}) {
+    // given) and the facts about what it shows, for the notebook and export. hires: for
+    // documents, a chart alone at twice its size and a map at the display's full resolution.
+    async function capture({ kind, id } = {}, { hires = false } = {}) {
         if (!kind) ({ kind, id } = lastWindow);
         if (kind === 'chart') {
-            const shot = await chartLinks.screenshot(id);
+            const shot = hires ? await chartLinks.png(id) : await chartLinks.screenshot(id);
             const svg = await chartLinks.svg(shot.id);
             const { chart, selectedCount, selectedStats } = await chartLinks.state(shot.id);
             const facts = { kind, chart, ...chartLinks.about(shot.id), links: drawnBy('chart', shot.id), selectedCount, selectedStats };
@@ -517,7 +520,7 @@ export function createMcpServer({ mapView, chartView, openPath, notesOptions = {
         const mapId = idOf(id);
         const m = getMap(mapId);
         await m.ready();
-        const png = await m.view.screenshot();
+        const png = await m.view.screenshot(hires ? { full: true } : undefined);
         return { png, window: { kind: 'map', id: mapId, ...(m.kind !== '2d' && { view: m.kind }) }, facts: await mapFacts(mapId) };
     }
 
