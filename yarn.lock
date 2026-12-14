@@ -907,7 +907,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@turf/bbox@npm:7.4.0, @turf/bbox@npm:^7.4.0":
+"@turf/bbox@npm:7.4.0":
   version: 7.4.0
   resolution: "@turf/bbox@npm:7.4.0"
   dependencies:
@@ -916,6 +916,18 @@ __metadata:
     "@types/geojson": "npm:^7946.0.10"
     tslib: "npm:^2.8.1"
   checksum: 10c0/3828964cf0d7269a2e63a427420d8ad97237f82389157deaac50e660301ab354178cb2d96a6aa3ce2399ab60d11298a420dbda15a74d1bc21ebfbec0e4aa5793
+  languageName: node
+  linkType: hard
+
+"@turf/bbox@npm:^7.5.1":
+  version: 7.5.1
+  resolution: "@turf/bbox@npm:7.5.1"
+  dependencies:
+    "@turf/helpers": "npm:7.5.1"
+    "@turf/meta": "npm:7.5.1"
+    "@types/geojson": "npm:^7946.0.10"
+    tslib: "npm:^2.8.1"
+  checksum: 10c0/543d480d10ef78c7ae649b813040940bc0d20477c17e49393535e1ab102aee63de06d276431124ad01a1b0c5204132a34d2941bbedec8d1457d179d52e491267
   languageName: node
   linkType: hard
 
@@ -935,29 +947,29 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@turf/boolean-disjoint@npm:7.4.0":
-  version: 7.4.0
-  resolution: "@turf/boolean-disjoint@npm:7.4.0"
+"@turf/boolean-disjoint@npm:7.5.1":
+  version: 7.5.1
+  resolution: "@turf/boolean-disjoint@npm:7.5.1"
   dependencies:
-    "@turf/boolean-point-in-polygon": "npm:7.4.0"
-    "@turf/helpers": "npm:7.4.0"
-    "@turf/line-intersect": "npm:7.4.0"
-    "@turf/meta": "npm:7.4.0"
-    "@turf/polygon-to-line": "npm:7.4.0"
+    "@turf/boolean-point-in-polygon": "npm:7.5.1"
+    "@turf/helpers": "npm:7.5.1"
+    "@turf/line-intersect": "npm:7.5.1"
+    "@turf/meta": "npm:7.5.1"
+    "@turf/polygon-to-line": "npm:7.5.1"
     "@types/geojson": "npm:^7946.0.10"
     tslib: "npm:^2.8.1"
-  checksum: 10c0/fe52efd592fa8756c5428c005a9a4e81f531f7b1b9014184db117e11b396f8da940424cdcf4cb4a771238263d14ea477c45543408c3e880d71b670e46036d68f
+  checksum: 10c0/58834cc4447262847be6663d617b6dd7a98941a87c60c9a32dcea20f0e693c2daef10311796506686c63c1845d94f24f4e3ad64cd1f74ca75b30b66420623a62
   languageName: node
   linkType: hard
 
-"@turf/boolean-intersects@npm:^7.4.0":
-  version: 7.4.0
-  resolution: "@turf/boolean-intersects@npm:7.4.0"
+"@turf/boolean-intersects@npm:^7.5.1":
+  version: 7.5.1
+  resolution: "@turf/boolean-intersects@npm:7.5.1"
   dependencies:
-    "@turf/boolean-disjoint": "npm:7.4.0"
+    "@turf/boolean-disjoint": "npm:7.5.1"
     "@types/geojson": "npm:^7946.0.10"
     tslib: "npm:^2.8.1"
-  checksum: 10c0/699e54f4b397c8f5a6874ac84c98861483f163937cd9b24cff1dc12f30303f1caf5f6d7c3c21e82b008318079cb3bbe99e86fc07a11fd14c29686bb5b9b6852c
+  checksum: 10c0/9edd760b90fbb651a0fccaea85ee862f7d6f422e93638b769cc2548b2f309da260e7c43f968ac4f69079afd70ad98d9993861f6eb7de920782f85205864072e7
   languageName: node
   linkType: hard
 
@@ -971,6 +983,19 @@ __metadata:
     point-in-polygon-hao: "npm:^1.1.0"
     tslib: "npm:^2.8.1"
   checksum: 10c0/c4d92534d6e2de4602a6507bf35626a2fc825bb0edb7643908978d98069a14aee1e9cce41812a0575fc08039716b2c74def3bb6f530121f54d86fc2062964b84
+  languageName: node
+  linkType: hard
+
+"@turf/boolean-point-in-polygon@npm:7.5.1":
+  version: 7.5.1
+  resolution: "@turf/boolean-point-in-polygon@npm:7.5.1"
+  dependencies:
+    "@turf/helpers": "npm:7.5.1"
+    "@turf/invariant": "npm:7.5.1"
+    "@types/geojson": "npm:^7946.0.10"
+    point-in-polygon-hao: "npm:^1.1.0"
+    tslib: "npm:^2.8.1"
+  checksum: 10c0/4d9dbf20dba0baa1dafc1beb5ba60cecff2a1f46d12521838dd8bd3bb515804d3876b9ef48ecb4f6bf144b974e545d84e55b2a4e177f8140f5ca5a4b96696dfc
   languageName: node
   linkType: hard
 
@@ -1022,6 +1047,16 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@turf/helpers@npm:7.5.1":
+  version: 7.5.1
+  resolution: "@turf/helpers@npm:7.5.1"
+  dependencies:
+    "@types/geojson": "npm:^7946.0.10"
+    tslib: "npm:^2.8.1"
+  checksum: 10c0/2b29fe9124a849a58bcb0453d23c0c6b0810048b323e0cc729a33f719b789b4feb8e69ecdd34a487f91262fe41a4a0b130c898c1b6dadd0d84e6e44b5ec79b9e
+  languageName: node
+  linkType: hard
+
 "@turf/invariant@npm:7.4.0":
   version: 7.4.0
   resolution: "@turf/invariant@npm:7.4.0"
@@ -1030,6 +1065,17 @@ __metadata:
     "@types/geojson": "npm:^7946.0.10"
     tslib: "npm:^2.8.1"
   checksum: 10c0/d8ddc9883699471cf578a41fb269aa0538f91fc2425ad0f79c1627cdaa717d23b3f0f5b803ee7052a054e9de79a7e31a83476850f4ab4a78679af4ef6f17b7b3
+  languageName: node
+  linkType: hard
+
+"@turf/invariant@npm:7.5.1":
+  version: 7.5.1
+  resolution: "@turf/invariant@npm:7.5.1"
+  dependencies:
+    "@turf/helpers": "npm:7.5.1"
+    "@types/geojson": "npm:^7946.0.10"
+    tslib: "npm:^2.8.1"
+  checksum: 10c0/1c1c7f0f57b6954db0f15d00bfcf68326d6435fd2922b018335afd0b32d392b969957a4261c277e79f480a8fc7f00a56c18d8a109896d696ed1fe04f816c2c47
   languageName: node
   linkType: hard
 
@@ -1054,6 +1100,19 @@ __metadata:
     tinyqueue: "npm:^2.0.3"
     tslib: "npm:^2.8.1"
   checksum: 10c0/02945aab639a8ae3b735f9d68dcf2a0b4885ceac95ec9dc6d34b5311e4771041ed133e2aeb0d4cf848b2839403a7059df639761a9f675315ae2fa190046912c3
+  languageName: node
+  linkType: hard
+
+"@turf/line-intersect@npm:7.5.1":
+  version: 7.5.1
+  resolution: "@turf/line-intersect@npm:7.5.1"
+  dependencies:
+    "@turf/helpers": "npm:7.5.1"
+    "@types/geojson": "npm:^7946.0.10"
+    robust-predicates: "npm:^2.0.4"
+    tinyqueue: "npm:^2.0.3"
+    tslib: "npm:^2.8.1"
+  checksum: 10c0/b04f7d9dd5eac3a6a68fc195a2b57367eb350479ac0f4f092a89a7715ea496de83091dbc070e1560dff5c58009ffea862db6855309fd1ceb9b40279241392263
   languageName: node
   linkType: hard
 
@@ -1100,6 +1159,17 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@turf/meta@npm:7.5.1":
+  version: 7.5.1
+  resolution: "@turf/meta@npm:7.5.1"
+  dependencies:
+    "@turf/helpers": "npm:7.5.1"
+    "@types/geojson": "npm:^7946.0.10"
+    tslib: "npm:^2.8.1"
+  checksum: 10c0/0c5955c2215ea4d20a465b61a67b9745f55ef184b23ee9f3cba2d5475081dfc87d5f01e7da3d8cdd41fa90cdf8c5f3ec62f0ceadfe5c5617b38b2bd80cd420bf
+  languageName: node
+  linkType: hard
+
 "@turf/nearest-point-on-line@npm:7.4.0":
   version: 7.4.0
   resolution: "@turf/nearest-point-on-line@npm:7.4.0"
@@ -1114,15 +1184,15 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@turf/polygon-to-line@npm:7.4.0":
-  version: 7.4.0
-  resolution: "@turf/polygon-to-line@npm:7.4.0"
+"@turf/polygon-to-line@npm:7.5.1":
+  version: 7.5.1
+  resolution: "@turf/polygon-to-line@npm:7.5.1"
   dependencies:
-    "@turf/helpers": "npm:7.4.0"
-    "@turf/invariant": "npm:7.4.0"
+    "@turf/helpers": "npm:7.5.1"
+    "@turf/invariant": "npm:7.5.1"
     "@types/geojson": "npm:^7946.0.10"
     tslib: "npm:^2.8.1"
-  checksum: 10c0/d5b46a30c2a87f3c0422280d04e6a39232774476cc6bca83b1e0a6caa6283bf96b58ca16118392b2dcf23affc26a0206cbffc526fd583eb4e18d88759d5d611e
+  checksum: 10c0/1615a1b0d803e8763905769cc1febc42af2d70562928f39f49baf712b6341c2400acd228c416e223829fc9e43ed7fd0e3b2d286f167873ec75141d60d536f340
   languageName: node
   linkType: hard
 
@@ -3843,8 +3913,8 @@ __metadata:
     "@luma.gl/engine": "npm:^9.4.2"
     "@luma.gl/shadertools": "npm:^9.4.2"
     "@modelcontextprotocol/sdk": "npm:^1.32.1"
-    "@turf/bbox": "npm:^7.4.0"
-    "@turf/boolean-intersects": "npm:^7.4.0"
+    "@turf/bbox": "npm:^7.5.1"
+    "@turf/boolean-intersects": "npm:^7.5.1"
     electron: "npm:^45.6.1"
     electron-builder: "npm:^26.18.0"
     esbuild: "npm:^0.28.2"
@@ -3852,7 +3922,7 @@ __metadata:
     globals: "npm:^17.15.0"
     leaflet: "npm:^1.9.4"
     vega: "npm:^6.4.0"
-    vega-embed: "npm:^7.3.0"
+    vega-embed: "npm:^7.4.0"
     vega-lite: "npm:^6.5.0"
     zod: "npm:^4.6.7"
   languageName: unknown
@@ -4905,7 +4975,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"vega-embed@npm:^7.3.0":
+"vega-embed@npm:^7.4.0":
   version: 7.4.0
   resolution: "vega-embed@npm:7.4.0"
   dependencies:
