@@ -21,6 +21,7 @@ Node 24 and Yarn 4 (through corepack, which pins the version in `package.json`),
 corepack enable
 yarn install         # copies the renderer libraries into vendor/
 yarn test            # unit tests
+yarn lint            # ESLint (eslint.config.js)
 yarn smoke           # starts the real app (Electron downloads its binary on first use), calls every tool, saves a screenshot
 ```
 

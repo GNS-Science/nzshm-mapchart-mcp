@@ -37,7 +37,7 @@ export function loadGeoJson({ geojson, path }) {
         try {
             data = JSON.parse(data);
         } catch (e) {
-            throw new Error(`Not valid JSON: ${e.message}`);
+            throw new Error(`Not valid JSON: ${e.message}`, { cause: e });
         }
     }
     if (!data || typeof data !== 'object') throw new Error('GeoJSON must be an object.');

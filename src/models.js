@@ -34,7 +34,7 @@ export async function loadModel({ id, name, path: file, position, scale, rotatio
         try {
             cloud = await readPointCloud(await fs.readFile(file), { skip, classes });
         } catch (e) {
-            throw new Error(`Could not read point cloud "${base}": ${e.message}`);
+            throw new Error(`Could not read point cloud "${base}": ${e.message}`, { cause: e });
         }
     }
     if (colorBy === 'class' && !cloud.classes) throw new Error(`"${base}" has no point classes; use colorBy "height".`);

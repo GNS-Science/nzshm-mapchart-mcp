@@ -120,7 +120,7 @@ function readNotebook(dir) {
     try {
         data = JSON.parse(fs.readFileSync(file, 'utf8'));
     } catch (e) {
-        throw new Error(`${file} is not valid JSON (${e.message}); fix or move it before adding notes there.`);
+        throw new Error(`${file} is not valid JSON (${e.message}); fix or move it before adding notes there.`, { cause: e });
     }
     if (data?.format !== FORMAT || !Array.isArray(data.entries)) throw new Error(`${file} is not a notebook (format "${FORMAT}").`);
     return data;
