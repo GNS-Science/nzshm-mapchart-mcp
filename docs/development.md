@@ -175,6 +175,8 @@ ln -s ../../hooks/pre-push-changelog .git/hooks/pre-push
 | `src/layers.js` | Layer store, GeoJSON validation, styles, spatial queries (pure Node) |
 | `src/charts.js` | Chart tool definitions |
 | `src/notes.js` | The notebook (notes.json, notes.html, screenshots), snapshot descriptions and the notes tools (pure Node) |
+| `src/export.js` | The export tool: a window to PNG, SVG and Markdown files (pure Node) |
+| `src/shared.js` | Shared by the tools: results, common arguments, row helpers (field names, stats) |
 | `src/links.js` | Links between windows: runs a script on each change and redraws the target |
 | `src/window.js` | Window lifecycle and the request/reply channel to a page (used by map and chart windows) |
 | `src/preload.cjs` | The narrow IPC bridge exposed to the pages |

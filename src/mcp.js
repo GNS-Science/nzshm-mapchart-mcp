@@ -8,11 +8,12 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import bbox from '@turf/bbox';
 import { z } from 'zod';
 import { CHART_INSTRUCTIONS, registerChartTools } from './charts.js';
-import { areaGeometries, COLORMAPS, LayerStore, numericStats, pickFields, SCALES } from './layers.js';
+import { areaGeometries, COLORMAPS, LayerStore, SCALES } from './layers.js';
 import { LINK_INSTRUCTIONS, Links, registerLinkTools } from './links.js';
 import { loadModel, modelToRenderer, summariseModel } from './models.js';
-import { describeArg, Notebook, notesInstructions, registerExportTool, registerNotesTool, windowNotes } from './notes.js';
-import { image, json } from './results.js';
+import { registerExportTool } from './export.js';
+import { Notebook, notesInstructions, registerNotesTool, windowNotes } from './notes.js';
+import { describeArg, image, json, numericStats, pickFields, windowArgs, windowTarget } from './shared.js';
 import { combine, modeSchema, whereSchema } from './select.js';
 
 const INSTRUCTIONS = `Map and chart windows on the user's machine. Use them when the user asks to map, plot or show data.
@@ -487,14 +488,11 @@ export function createMcpServer({ mapView, chartView, openPath, notesOptions = {
             description:
                 'PNG of map "map" (the map area, without the side panel) or chart "chart" (with its status bar of selection sums); ' +
                 'by default the window last drawn on or brought forward. The result says which.',
-            inputSchema: {
-                map: z.string().optional().describe('Map id'),
-                chart: z.string().optional().describe('Chart id'),
-            },
+            inputSchema: windowArgs,
         },
         async ({ map, chart }) => {
-            if (map !== undefined && chart !== undefined) throw new Error('Give "map" or "chart", not both.');
-            const [kind, id] = chart !== undefined ? ['chart', chart] : map !== undefined ? ['map', map] : [lastWindow.kind, lastWindow.id];
+            const target = windowTarget({ map, chart });
+            const { kind, id } = target.kind ? target : lastWindow;
             if (kind === 'chart') {
                 const shot = await chartLinks.screenshot(id);
                 return image(shot.png, { chart: shot.id });
@@ -512,15 +510,14 @@ export function createMcpServer({ mapView, chartView, openPath, notesOptions = {
         if (!kind) ({ kind, id } = lastWindow);
         if (kind === 'chart') {
             const shot = hires ? await chartLinks.png(id) : await chartLinks.screenshot(id);
-            const svg = await chartLinks.svg(shot.id);
-            const { chart, selectedCount, selectedStats } = await chartLinks.state(shot.id);
+            const [svg, { chart, selectedCount, selectedStats }] = await Promise.all([chartLinks.svg(shot.id), chartLinks.state(shot.id)]);
             const facts = { kind, chart, ...chartLinks.about(shot.id), links: drawnBy('chart', shot.id), selectedCount, selectedStats };
             return { png: shot.png, svg, window: { kind, id: shot.id, title: chart.title }, facts };
         }
         const mapId = idOf(id);
         const m = getMap(mapId);
         await m.ready();
-        const png = await m.view.screenshot(hires ? { full: true } : undefined);
+        const png = await m.view.screenshot({ full: hires });
         return { png, window: { kind: 'map', id: mapId, ...(m.kind !== '2d' && { view: m.kind }) }, facts: await mapFacts(mapId) };
     }
 

@@ -4,7 +4,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import vm from 'node:vm';
-import { LayerStore, COLORMAPS, loadGeoJson, resolveStyle, areaGeometries, numericStats } from '../src/layers.js';
+import { LayerStore, COLORMAPS, loadGeoJson, resolveStyle, areaGeometries } from '../src/layers.js';
+import { numericStats } from '../src/shared.js';
 import { combine, whereTest } from '../src/select.js';
 
 const line = (x, rate, name = `s${x}`) => ({

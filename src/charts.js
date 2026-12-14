@@ -3,9 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { z } from 'zod';
-import { numericStats, pickFields } from './layers.js';
-import { json } from './results.js';
-import { describeArg } from './notes.js';
+import { describeArg, json, numericStats, pickFields } from './shared.js';
 import { modeSchema, whereSchema } from './select.js';
 
 export const CHART_INSTRUCTIONS = `Charts: chart_show draws a Vega-Lite spec in its own window, one per chart id. The user selects by gesture (drag a range, click a line for its series, click points; shift-click adds). When they refer to a chart or their selection in it, call chart_get_state first; chart_select selects rows for them.`;

@@ -649,7 +649,7 @@
             return c.view.toSVG();
         },
         // A PNG data URL of the chart alone, at "scale" times its size.
-        png: ({ scale = 2 } = {}) => {
+        png: ({ scale }) => {
             if (!c.view) throw new Error('No chart is shown.');
             return c.view.toImageURL('png', scale);
         },

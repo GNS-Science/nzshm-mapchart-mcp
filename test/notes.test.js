@@ -6,7 +6,8 @@ import path from 'node:path';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { createMcpServer } from '../src/mcp.js';
-import { defaultNotesDir, describe, exportMarkdown, Notebook, writeExport } from '../src/notes.js';
+import { exportMarkdown, writeExport } from '../src/export.js';
+import { defaultNotesDir, describe, Notebook } from '../src/notes.js';
 
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'notes-'));
 const readJson = (dir) => JSON.parse(fs.readFileSync(path.join(dir, 'notes.json'), 'utf8'));
@@ -280,10 +281,10 @@ test('notes_add snapshots a window on request, with a note', async () => {
 test('writeExport writes all files under one stem, adding -1, -2, … when any exists', () => {
     const d = tmp();
     const md = (base) => `![x](${base}.png)`;
-    assert.deepEqual(writeExport(path.join(d, 'fig.png'), 'x', { png: 'a', md }), { png: path.join(d, 'fig.png'), md: path.join(d, 'fig.md') });
+    assert.deepEqual(writeExport(path.join(d, 'fig.png'), 'x', { png: 'a' }, md), { png: path.join(d, 'fig.png'), md: path.join(d, 'fig.md') });
     // Only the .md of the next stem exists: that stem is skipped as a whole.
     fs.writeFileSync(path.join(d, 'fig-1.md'), 'mine');
-    const second = writeExport(path.join(d, 'fig'), 'x', { png: 'b', md });
+    const second = writeExport(path.join(d, 'fig'), 'x', { png: 'b' }, md);
     assert.deepEqual(second, { png: path.join(d, 'fig-2.png'), md: path.join(d, 'fig-2.md') });
     assert.equal(fs.readFileSync(second.md, 'utf8'), '![x](fig-2.png)');
     assert.equal(fs.readFileSync(path.join(d, 'fig-1.md'), 'utf8'), 'mine');
